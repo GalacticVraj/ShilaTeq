@@ -118,7 +118,7 @@
   align-items: end;
 }
 .x-contact__art {
-  width: min(100%, 22rem);
+  width: min(100%, 15rem);
   height: auto;
   justify-self: start;
 }
@@ -127,9 +127,9 @@
     grid-template-columns: 1fr auto;
   }
   .x-contact__art {
-    width: 26rem;
+    width: 16rem;
     justify-self: end;
-    margin-bottom: -0.5rem;
+    margin-bottom: 0;
   }
 }
 .ya-ink {

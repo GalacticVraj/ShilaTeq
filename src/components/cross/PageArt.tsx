@@ -13,7 +13,7 @@ export function ErpArt() {
   const base = "M24 176 h202 l-12 16 h-178 z";
   const bill = "M236 52 h76 l16 16 v124 h-92 z";
   return (
-    <Drawn viewBox="0 0 360 230" light className="x-band__svg">
+    <Drawn viewBox="4 22 352 198" light className="x-band__svg">
       <Fill d={screen} color="#FFFFFF" delay={0.1} dx={0} dy={0} />
       <Fill d={base} color={C.sky} delay={0.15} />
       <Fill d={bill} color="#FFFFFF" delay={0.45} dx={0} dy={0} />
@@ -66,7 +66,7 @@ export function VisionArt() {
   const wall = "M96 44 h176 v92 h-176 z";
   const floor = "M96 136 h176 l64 66 h-304 z";
   return (
-    <Drawn viewBox="0 0 360 230" light className="x-band__svg">
+    <Drawn viewBox="4 6 352 214" light className="x-band__svg">
       <Fill d={wall} color="#FFFFFF" delay={0.1} dx={0} dy={0} />
       <Fill d={floor} color={C.blush} delay={0.6} dx={0} dy={0} />
       <Fill d="M120 60 h44 v40 h-44 z" color={C.sky} delay={0.3} />
@@ -115,7 +115,7 @@ export function ShowroomArt() {
   const bubble =
     "M262 66 h76 a10 10 0 0 1 10 10 v30 a10 10 0 0 1 -10 10 h-52 l-12 12 v-12 h-12 a10 10 0 0 1 -10 -10 v-30 a10 10 0 0 1 10 -10 z";
   return (
-    <Drawn viewBox="0 0 360 230" light className="x-band__svg">
+    <Drawn viewBox="4 8 352 214" light className="x-band__svg">
       <Fill d={phone} color="#FFFFFF" delay={0.1} dx={0} dy={0} />
       {tiles.map(([x, y, c], i) => (
         <Fill

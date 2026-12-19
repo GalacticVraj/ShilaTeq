@@ -1,7 +1,7 @@
 /* "How it works" (HowItWorks.tsx): three drawn steps on the bone ground, after the opening. */
 .x-how {
   --g: clamp(1rem, 4vw, 3rem);
-  padding: clamp(4rem, 11svh, 7rem) var(--g) clamp(4rem, 10svh, 6rem);
+  padding: clamp(3rem, 8svh, 5rem) var(--g) clamp(2.5rem, 7svh, 4rem);
   background: var(--color-bone);
   color: var(--color-obsidian);
 }
@@ -24,7 +24,7 @@
 .x-how__list {
   display: grid;
   gap: 1rem;
-  margin-top: clamp(2rem, 5svh, 3rem);
+  margin-top: clamp(1.25rem, 3svh, 2rem);
   list-style: none;
 }
 /* phones: a row to swipe, the next card peeking in, instead of three cards stacked */
@@ -56,7 +56,7 @@
 .x-how__card {
   display: flex;
   flex-direction: column;
-  padding: 1.25rem 1.25rem 1.5rem;
+  padding: 0.75rem 0.75rem 1.25rem;
   border-radius: 20px;
   background: #fbf6ee;
   box-shadow: inset 0 0 0 1px rgb(17 23 21 / 0.08);
@@ -73,7 +73,7 @@
 .x-how__art {
   width: 100%;
   height: auto;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.9rem;
   border-radius: 14px;
   background: #f6efe2;
 }
@@ -170,7 +170,7 @@
   display: grid;
   gap: clamp(1.5rem, 4vw, 3rem);
   align-items: center;
-  padding: clamp(3rem, 9svh, 6rem) var(--g);
+  padding: clamp(2rem, 6svh, 3.5rem) var(--g) clamp(1rem, 3svh, 2rem);
   background: var(--color-bone);
   color: var(--color-obsidian);
 }
@@ -182,7 +182,7 @@
 .x-band__art {
   border-radius: 24px;
   background: #f6efe2;
-  padding: clamp(0.75rem, 2vw, 1.5rem);
+  padding: clamp(0.5rem, 1.2vw, 1rem);
 }
 .x-band__svg {
   display: block;
@@ -281,4 +281,12 @@
   .x-band__trend {
     opacity: 1;
   }
+}
+.x-how__card > :not(.x-how__art) {
+  padding-inline: 0.5rem;
+}
+
+/* the section right after a band starts closer: the band already opened the page */
+.x-band + section {
+  padding-top: clamp(1.5rem, 5svh, 3rem);
 }

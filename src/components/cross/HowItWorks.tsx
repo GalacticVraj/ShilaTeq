@@ -14,7 +14,7 @@ function Arrive() {
   const phone =
     "M214 92 h34 a8 8 0 0 1 8 8 v62 a8 8 0 0 1 -8 8 h-34 a8 8 0 0 1 -8 -8 v-62 a8 8 0 0 1 8 -8 z";
   return (
-    <Drawn viewBox="0 0 280 196" light className="x-how__art">
+    <Drawn viewBox="0 40 280 150" light className="x-how__art">
       <Fill d={bed} color={C.sky} delay={0.1} />
       <Fill d={cab} color={C.saffron} delay={0.15} />
       <Fill d={phone} color={C.sky} delay={0.5} />
@@ -61,7 +61,7 @@ function Arrive() {
 
 function Cut() {
   return (
-    <Drawn viewBox="0 0 280 196" light className="x-how__art">
+    <Drawn viewBox="0 38 280 150" light className="x-how__art">
       <Fill d="M24 104 h70 v66 h-70 z" color={C.terra} delay={0.2} dx={0} dy={0} />
       <Fill d="M94 104 l12 -10 v66 l-12 10 z" color={C.terraDark} delay={0.2} dx={0} dy={0} />
       <Fill d="M176 176 L206 96 L222 100 L194 176 z" color={C.sage} delay={0.5} />
@@ -91,7 +91,7 @@ function Sell() {
     "M98 30 h84 a10 10 0 0 1 10 10 v128 a10 10 0 0 1 -10 10 h-84 a10 10 0 0 1 -10 -10 v-128 a10 10 0 0 1 10 -10 z";
   const floor = "M100 150 L140 104 L180 150 z";
   return (
-    <Drawn viewBox="0 0 280 196" light className="x-how__art">
+    <Drawn viewBox="0 28 280 150" light className="x-how__art">
       <Fill d={phone} color="#FFFFFF" delay={0.1} dx={0} dy={0} />
       <Fill d={floor} color={C.blush} delay={0.45} dx={0} dy={0} />
       <Fill d="M36 96 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0" color={C.saffron} delay={0.6} />

@@ -2,22 +2,22 @@ import type { MetadataRoute } from "next";
 
 /**
  * Web app manifest (M7): installability + rich home-screen presence, in the
- * warm-stone palette. Icons reference the app icon routes.
+ * site's obsidian. Icons: the ShilaTeq mark (app/icon.png, app/apple-icon.png).
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ShilaTeq — the operating system for stone yards",
+    name: "ShilaTeq — ERP and StoneVision for stone and tile businesses",
     short_name: "ShilaTeq",
     description:
       "Run your whole stone yard from one phone — every block, every rupee, every worker, every customer.",
     start_url: "/",
     display: "standalone",
-    background_color: "#fbf8f2",
-    theme_color: "#262016",
+    background_color: "#111715",
+    theme_color: "#111715",
     lang: "en",
     icons: [
-      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
-      { src: "/apple-icon", sizes: "180x180", type: "image/png" },
+      { src: "/icon.png", sizes: "512x512", type: "image/png" },
+      { src: "/apple-icon.png", sizes: "180x180", type: "image/png" },
     ],
   };
 }

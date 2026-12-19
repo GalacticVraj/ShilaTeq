@@ -19,7 +19,7 @@ const CAB = "M584 398 h34 l14 16 v12 h-48 z";
 
 export function YardArt({ className = "" }: { className?: string }) {
   return (
-    <Drawn viewBox="0 0 640 470" className={className}>
+    <Drawn viewBox="16 34 628 420" className={className}>
       <Fill d={SUN} color={C.saffron} delay={0.2} dx={6} dy={5} />
       <Fill d={BEAM} color={C.saffron} delay={0.25} />
       <Fill d={PHONE} color={C.sky} delay={0.6} />
