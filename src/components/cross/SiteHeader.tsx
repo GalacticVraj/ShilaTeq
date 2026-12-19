@@ -3,6 +3,9 @@ import "./site-header.css";
 
 type Link = { href: string; label: string; current?: boolean };
 
+/** Where a business already on StoneX signs in (the app). */
+export const APP_LOGIN = "https://live.shilateq.com/login";
+
 /**
  * The site's top bar, the same on every page: the wordmark, the three products
  * (the page you're on underlined) and, on phones, the menu. It lies over each
@@ -37,11 +40,14 @@ export function SiteHeader({
             {l.label}
           </a>
         ))}
+        <a href={APP_LOGIN} className="x-top__login">
+          Log in
+        </a>
       </nav>
       <SiteMenu
         id="x-menu"
         tone="light"
-        groups={[{ label: "Products", links }, ...more]}
+        groups={[{ label: "Products", links }, ...more, { label: "Customers", links: [{ href: APP_LOGIN, label: "Log in to StoneX" }] }]}
         cta={{ href: demo, label: "Book a demo" }}
         className="x-top__menu"
       />

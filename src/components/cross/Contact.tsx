@@ -1,3 +1,4 @@
+import { YardArt } from "./YardArt";
 import "./contact.css";
 
 export const PEOPLE = [
@@ -14,10 +15,15 @@ export const waLink = (text = "Hi ShilaTeq, I'd like a demo of StoneX and StoneV
 export function Contact() {
   return (
     <section className="x-contact" aria-labelledby="x-contact-title">
-      <p className="x-label x-contact__kicker">Contact</p>
-      <h2 id="x-contact-title" className="x-contact__title">
-        Talk to us directly.
-      </h2>
+      <div className="x-contact__head">
+        <div>
+          <p className="x-label x-contact__kicker">Contact</p>
+          <h2 id="x-contact-title" className="x-contact__title">
+            Talk to us directly.
+          </h2>
+        </div>
+        <YardArt className="x-contact__art" />
+      </div>
       <ul className="x-contact__list">
         {PEOPLE.map((p) => (
           <li key={p.number} className="x-contact__card">

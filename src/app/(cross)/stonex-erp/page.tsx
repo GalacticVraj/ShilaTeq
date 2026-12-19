@@ -1,7 +1,8 @@
 import type { CSSProperties, ImgHTMLAttributes, ReactNode } from "react";
 import type { Metadata } from "next";
+import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
-import { Contact } from "@/components/cross/Contact";
+import { Contact, waLink } from "@/components/cross/Contact";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import YardSearch from "./YardSearch";
 import "./erp.css";
@@ -20,9 +21,14 @@ import "./erp.css";
 
 export const metadata: Metadata = {
   title: "StoneX ERP — ShilaTeq",
+  description:
+    "StoneX ERP runs a stone yard on one screen: blocks and slabs with QR tags, quotations, orders, GST invoices, dispatch, payments and workers.",
+  alternates: { canonical: "/stonex-erp" },
+  openGraph: { title: "StoneX ERP — ShilaTeq", url: "/stonex-erp", images: [OG_IMAGE] },
 };
 
-const DEMO_MAIL = "mailto:shilateq@gmail.com?subject=" + encodeURIComponent("StoneX demo request");
+// Book a demo opens a WhatsApp chat (what yard owners use); the Contact card keeps email
+const DEMO = waLink("Hi ShilaTeq, I'd like a demo of StoneX ERP for my yard.");
 
 const DASH = { src: "/product/stonex/dashboard-demo.png", w: 2880, h: 1720, shown: 1240 };
 const INV = { src: "/product/stonex/inventory-demo.png", w: 2880, h: 1716 };
@@ -214,7 +220,7 @@ export default function StonexErpPage() {
         home={{ href: "/", label: "ShilaTeq home" }}
         links={PRODUCTS}
         more={ON_THIS_PAGE}
-        demo={DEMO_MAIL}
+        demo={DEMO}
       />
 
       <main id="main">
@@ -236,7 +242,7 @@ export default function StonexErpPage() {
               Stock, sales and payments in one system, with your stock online for buyers.
             </p>
             <div className="e-hero__ctas">
-              <a href={DEMO_MAIL} className="x-btn x-btn--signal e-cta">
+              <a href={DEMO} className="x-btn x-btn--signal e-cta">
                 Book a demo <span aria-hidden="true">→</span>
               </a>
               <a href="#loop" className="x-link-cut">
@@ -402,7 +408,7 @@ export default function StonexErpPage() {
               See it on your own stock.
             </h2>
             <div className="e-faq__ctas">
-              <a href={DEMO_MAIL} className="x-btn x-btn--signal e-cta">
+              <a href={DEMO} className="x-btn x-btn--signal e-cta">
                 Book a demo <span aria-hidden="true">→</span>
               </a>
             </div>

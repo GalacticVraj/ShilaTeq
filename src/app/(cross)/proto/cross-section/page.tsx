@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import type { Metadata } from "next";
 import { getImageProps } from "next/image";
 import QR from "qrcode";
 
@@ -7,6 +8,9 @@ import QR from "qrcode";
  * only, for review. Every product statement here maps to verified StoneX code
  * (Phase 0 audit); the block record and the screenshot are fictional sample data.
  */
+
+// a design prototype, kept for reference: out of search
+export const metadata: Metadata = { title: "Cross-Section prototype — ShilaTeq", robots: { index: false, follow: false } };
 
 const DEMO_MAIL = "mailto:shilateq@gmail.com?subject=" + encodeURIComponent("StoneX demo request");
 

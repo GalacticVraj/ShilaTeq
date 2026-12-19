@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
+import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
-import { Contact } from "@/components/cross/Contact";
+import { Contact, waLink } from "@/components/cross/Contact";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import SearchShots from "./SearchShots";
 // The product pages' shared system (hero on marble, sections, chips, FAQ, footer) lives in vision.css.
@@ -21,9 +22,14 @@ import "./showroom.css";
 
 export const metadata: Metadata = {
   title: "Showroom — ShilaTeq",
+  description:
+    "Your yard's available stone online: a showroom link buyers can browse on their phone, with live stock, sizes and a quote request on every slab.",
+  alternates: { canonical: "/showroom" },
+  openGraph: { title: "Showroom — ShilaTeq", url: "/showroom", images: [OG_IMAGE] },
 };
 
-const DEMO_MAIL = "mailto:shilateq@gmail.com?subject=" + encodeURIComponent("Showroom demo request");
+// Book a demo opens a WhatsApp chat (what yard owners use); the Contact card keeps email
+const DEMO = waLink("Hi ShilaTeq, I'd like a demo of the Showroom for my yard.");
 const S = "/showroom-demo";
 
 const shot = (name: string, w: number, h: number, sizes: string, eager = false) =>
@@ -134,7 +140,7 @@ export default function ShowroomPage() {
             ],
           },
         ]}
-        demo={DEMO_MAIL}
+        demo={DEMO}
       />
 
       <main id="main">
@@ -158,7 +164,7 @@ export default function ShowroomPage() {
               Buyers browse your available stone and ask you for a quote.
             </p>
             <div className="v-hero__ctas">
-              <a href={DEMO_MAIL} className="x-btn x-btn--signal v-cta">
+              <a href={DEMO} className="x-btn x-btn--signal v-cta">
                 Book a demo <span aria-hidden="true">→</span>
               </a>
               <a href="#buyers" className="x-link-cut">
@@ -345,7 +351,7 @@ export default function ShowroomPage() {
             <h2 id="s-faq" className="v-head__title">
               Open your yard online.
             </h2>
-            <a href={DEMO_MAIL} className="x-btn x-btn--signal v-cta">
+            <a href={DEMO} className="x-btn x-btn--signal v-cta">
               Book a demo <span aria-hidden="true">→</span>
             </a>
           </div>
