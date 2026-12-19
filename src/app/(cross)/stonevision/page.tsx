@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { DrawnBand } from "@/components/cross/DrawnBand";
+import { VisionArt } from "@/components/cross/PageArt";
 import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
 import { Contact, waLink } from "@/components/cross/Contact";
@@ -155,6 +157,19 @@ export default function StoneVisionPage() {
         </section>
 
         {/* ---------- Live demo ---------- */}
+        <DrawnBand
+          id="v-band"
+          art={<VisionArt />}
+          kicker="In a nutshell"
+          title="One photo, and they see it on their floor."
+          text="Your buyer sends a photo of their room. StoneVision lays your real slab on that floor, book-matched, so they choose the stone before they visit the yard."
+          points={[
+            "One photo of their room is enough",
+            "Your real slab, not a stock texture",
+            "Runs on the buyer's own phone",
+          ]}
+        />
+
         <section id="try" className="v-sec v-sec--ink v-try" aria-labelledby="v-try">
           <div className="v-head v-reveal">
             <p className="x-label v-head__no">Live demo</p>

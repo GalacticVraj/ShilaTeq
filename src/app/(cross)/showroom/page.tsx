@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
+import { DrawnBand } from "@/components/cross/DrawnBand";
+import { ShowroomArt } from "@/components/cross/PageArt";
 import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
 import { Contact, waLink } from "@/components/cross/Contact";
@@ -228,6 +230,19 @@ export default function ShowroomPage() {
         </section>
 
         {/* ---------- What buyers see ---------- */}
+        <DrawnBand
+          id="s-band"
+          art={<ShowroomArt />}
+          kicker="In a nutshell"
+          title="Your stone, on every buyer's phone."
+          text="A showroom link with the stone you have in stock. Buyers browse it on their phone at any hour, and ask you for a quote on the slab they like."
+          points={[
+            "One link for WhatsApp, Instagram and your website",
+            "Shows the stone you have, with sizes",
+            "A quote request on every slab",
+          ]}
+        />
+
         <section id="buyers" className="v-sec v-sec--light" aria-labelledby="s-buyers">
           <div className="v-head v-reveal">
             <p className="x-label v-head__no">What buyers see</p>
