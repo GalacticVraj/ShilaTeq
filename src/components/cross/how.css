@@ -9,7 +9,7 @@
   max-width: 46rem;
 }
 .x-how__kicker {
-  color: var(--color-signal);
+  color: #b8432a; /* the signal red, deep enough for small text on bone (5:1) */
 }
 .x-how__title {
   margin-top: 0.5rem;
@@ -81,7 +81,7 @@
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   letter-spacing: 0.08em;
-  color: var(--color-signal);
+  color: #b8432a; /* the signal red, deep enough for small text on bone (5:1) */
 }
 .x-how__step {
   margin-top: 0.25rem;
