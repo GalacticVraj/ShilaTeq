@@ -296,7 +296,6 @@
   }
 }
 
-
 /* ---------- Motion: rows and frames settle in as they arrive ---------- */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
