@@ -1,56 +1,12 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
+import { Drawn, Fill, Line } from "./Drawn";
+import { PALETTE } from "./palette";
 
 /**
  * A stone yard in flat line art (the same drawing as StoneX's sign-in page, here in light lines on
  * black): a crane carrying a block, a phone scanning a stone's tag, slabs on their rack, a truck.
  * It draws itself in when it comes into view, then a few things keep moving gently. Decorative.
- * Motion: contact.css (.ya-*); reduced motion shows it still.
  */
-const C = {
-  terra: "#E8704F",
-  terraDark: "#C9583A",
-  saffron: "#F4B740",
-  sage: "#8CC0A1",
-  sky: "#9CCBEB",
-  blush: "#F6B9AE",
-  ink: "#111715",
-};
-
-function Line({ d, delay = 0, width }: { d: string; delay?: number; width?: number }) {
-  return (
-    <path
-      d={d}
-      pathLength={1}
-      className="ya-ink ya-draw"
-      style={{ ["--d" as string]: `${delay}s`, ...(width ? { strokeWidth: width } : {}) }}
-    />
-  );
-}
-function Fill({
-  d,
-  color,
-  delay = 0,
-  dx = 5,
-  dy = 4,
-}: {
-  d: string;
-  color: string;
-  delay?: number;
-  dx?: number;
-  dy?: number;
-}) {
-  return (
-    <path
-      d={d}
-      fill={color}
-      className="ya-fill"
-      style={{ ["--d" as string]: `${delay}s` }}
-      transform={`translate(${dx} ${dy})`}
-    />
-  );
-}
+const C = { ...PALETTE, ink: PALETTE.night };
 
 const SUN = "M528 96 a32 32 0 1 0 64 0 a32 32 0 1 0 -64 0";
 const BEAM = "M66 136 h270 v18 h-270 z";
@@ -62,33 +18,8 @@ const CARGO = "M500 382 h84 v44 h-84 z";
 const CAB = "M584 398 h34 l14 16 v12 h-48 z";
 
 export function YardArt({ className = "" }: { className?: string }) {
-  const ref = useRef<SVGSVGElement>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return setInView(true);
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setInView(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.3 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
-    <svg
-      ref={ref}
-      viewBox="0 0 640 470"
-      preserveAspectRatio="xMidYMax meet"
-      className={`ya ${inView ? "is-in" : ""} ${className}`}
-      aria-hidden="true"
-      focusable="false"
-    >
+    <Drawn viewBox="0 0 640 470" className={className}>
       <Fill d={SUN} color={C.saffron} delay={0.2} dx={6} dy={5} />
       <Fill d={BEAM} color={C.saffron} delay={0.25} />
       <Fill d={PHONE} color={C.sky} delay={0.6} />
@@ -168,6 +99,6 @@ export function YardArt({ className = "" }: { className?: string }) {
           <Line d="M599 432 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 M610 425 v14" delay={0.8} />
         </g>
       </g>
-    </svg>
+    </Drawn>
   );
 }

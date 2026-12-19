@@ -1,3 +1,4 @@
+import { HeaderScroll } from "./HeaderScroll";
 import { SiteMenu, type MenuGroup } from "./SiteMenu";
 import "./site-header.css";
 
@@ -43,6 +44,9 @@ export function SiteHeader({
         <a href={APP_LOGIN} className="x-top__login">
           Log in
         </a>
+        <a href={demo} className="x-btn x-btn--signal x-btn--small x-top__cta">
+          Book a demo
+        </a>
       </nav>
       <SiteMenu
         id="x-menu"
@@ -55,6 +59,7 @@ export function SiteHeader({
         cta={{ href: demo, label: "Book a demo" }}
         className="x-top__menu"
       />
+      <HeaderScroll />
     </header>
   );
 }

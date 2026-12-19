@@ -4,6 +4,8 @@ import { getImageProps } from "next/image";
 import { Contact, waLink } from "@/components/cross/Contact";
 import { FilmLoop } from "@/components/cross/FilmLoop";
 import { FilmScenes } from "@/components/cross/FilmScenes";
+import { HowItWorks } from "@/components/cross/HowItWorks";
+import { ChapterRail } from "@/components/cross/ChapterRail";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import "./chapters.css";
 import "./intro.css";
@@ -359,6 +361,8 @@ export default function ChaptersPrototype() {
         demo={DEMO}
       />
 
+      <ChapterRail />
+
       <main id="main">
         {/* ---------- Opening: the film, the cut, the name ---------- */}
         <section className="c-open" aria-labelledby="c-title">
@@ -448,6 +452,9 @@ export default function ChaptersPrototype() {
         </section>
 
         {/* ---------- StoneX: a camera over the real screen ---------- */}
+        {/* ---------- How it works: the three drawn steps ---------- */}
+        <HowItWorks />
+
         <section id="stonex" className="c-x on-light" aria-labelledby="c-x-title">
           <div className="c-x__open">
             <p className="x-label c-x__kicker">Chapter 01 · the yard</p>

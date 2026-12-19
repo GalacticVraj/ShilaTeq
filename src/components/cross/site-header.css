@@ -1,7 +1,12 @@
-/* The site's top bar (SiteHeader.tsx), the same on every page. Over the opening;
-   scrolls away. The same element across pages, so a page change happens under it. */
+/* The site's top bar (SiteHeader.tsx), the same on every page. Clear over the opening, solid once
+   the page moves, out of the way while you scroll down, back when you scroll up (HeaderScroll).
+   The same element across pages, so a page change happens under it. */
 .x-top {
-  position: absolute;
+  position: fixed;
+  transition:
+    transform 0.32s cubic-bezier(0.3, 0.8, 0.25, 1),
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
   inset: 0 0 auto;
   z-index: 20;
   display: flex;
@@ -56,5 +61,95 @@
 @media (width < 40rem) {
   .x-top .x-top__mark {
     font-size: 1.5rem;
+  }
+}
+
+.x-top[data-solid] {
+  background: rgb(244 241 234 / 0.97);
+  box-shadow: 0 1px 0 rgb(17 23 21 / 0.08);
+}
+.x-top[data-hidden] {
+  transform: translateY(-100%);
+}
+.x-top__nav {
+  align-items: center;
+}
+.x-top__nav .x-top__cta {
+  margin-left: 0.25rem;
+  color: var(--color-obsidian);
+}
+@media (prefers-reduced-motion: reduce) {
+  .x-top {
+    transition: none;
+  }
+}
+
+/* The homepage's chapter guide (ChapterRail.tsx): wide screens only, while a chapter is on screen. */
+.x-rail {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .x-rail {
+    position: fixed;
+    right: 1.25rem;
+    top: 50%;
+    z-index: 15;
+    display: block;
+    transform: translate(12px, -50%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+  .x-rail.is-on {
+    transform: translate(0, -50%);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .x-rail ol {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.4rem;
+    border-radius: 14px;
+    background: #111715;
+    box-shadow:
+      inset 0 0 0 1px rgb(244 241 234 / 0.12),
+      0 10px 24px -14px rgb(0 0 0 / 0.6);
+    list-style: none;
+  }
+  .x-rail a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: 10px;
+    color: rgb(244 241 234 / 0.6);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .x-rail a:hover {
+    color: #f4f1ea;
+  }
+  .x-rail a[aria-current] {
+    color: #111715;
+    background: #f4f1ea;
+  }
+  .x-rail__n {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+  }
+  .x-rail a[aria-current] .x-rail__n {
+    color: var(--color-signal);
+  }
+}
+@media (min-width: 64rem) and (prefers-reduced-motion: reduce) {
+  .x-rail,
+  .x-rail a {
+    transition: none;
   }
 }

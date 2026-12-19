@@ -1,0 +1,165 @@
+/* "How it works" (HowItWorks.tsx): three drawn steps on the bone ground, after the opening. */
+.x-how {
+  --g: clamp(1rem, 4vw, 3rem);
+  padding: clamp(4rem, 11svh, 7rem) var(--g) clamp(4rem, 10svh, 6rem);
+  background: var(--color-bone);
+  color: var(--color-obsidian);
+}
+.x-how__head {
+  max-width: 46rem;
+}
+.x-how__kicker {
+  color: var(--color-signal);
+}
+.x-how__title {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.x-how__list {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(2rem, 5svh, 3rem);
+  list-style: none;
+}
+/* phones: a row to swipe, the next card peeking in, instead of three cards stacked */
+@media (max-width: 51.99rem) {
+  .x-how__list {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: calc(-1 * var(--g));
+    padding-inline: var(--g);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--g);
+    scrollbar-width: none;
+  }
+  .x-how__list::-webkit-scrollbar {
+    display: none;
+  }
+  .x-how__card {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 52rem) {
+  .x-how__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+.x-how__card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.25rem 1.5rem;
+  border-radius: 20px;
+  background: #fbf6ee;
+  box-shadow: inset 0 0 0 1px rgb(17 23 21 / 0.08);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.x-how__card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px rgb(17 23 21 / 0.14),
+    0 14px 30px -18px rgb(17 23 21 / 0.35);
+}
+.x-how__art {
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.75rem;
+  border-radius: 14px;
+  background: #f6efe2;
+}
+.x-how__n {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: var(--color-signal);
+}
+.x-how__step {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+.x-how__text {
+  margin-top: 0.5rem;
+  color: rgb(17 23 21 / 0.72);
+  line-height: 1.55;
+}
+.x-how__link {
+  margin-top: auto;
+  padding-top: 1rem;
+  font-weight: 600;
+  color: var(--color-malachite, #0b3a2d);
+}
+.x-how__link span {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.x-how__card:hover .x-how__link span {
+  transform: translateX(3px);
+}
+.x-how__count {
+  font: 700 13px var(--font-geist, sans-serif);
+  fill: #23324a;
+}
+.x-how__rupee {
+  font: 700 20px var(--font-geist, sans-serif);
+  fill: #23324a;
+}
+.ya-beam,
+.ya-cut {
+  fill: none;
+  stroke: #e8704f;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 5 6;
+  opacity: 0;
+}
+.ya.is-in .ya-beam {
+  animation: ya-beam 2.8s ease-in-out 1.4s infinite;
+}
+.ya.is-in .ya-cut {
+  animation: ya-fade 0.6s ease 0.8s forwards;
+}
+.ya-cut {
+  stroke: #fbf6ee; /* the saw's lines, light on the orange block */
+}
+.ya-soft {
+  opacity: 0.55;
+}
+@keyframes ya-beam {
+  0%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -44;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .x-how__card,
+  .x-how__card:hover {
+    transform: none;
+    transition: none;
+  }
+  .ya-cut,
+  .ya-beam {
+    opacity: 1;
+  }
+}
