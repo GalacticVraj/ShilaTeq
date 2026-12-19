@@ -41,14 +41,30 @@ const shot = (name: string, w: number, h: number, sizes: string, eager = false) 
     sizes,
     ...(eager ? { loading: "eager", fetchPriority: "high" } : {}),
   }).props;
-const desk = (name: string, h: number, sizes: string, eager = false) => shot(name, 1440, h, sizes, eager);
+const desk = (name: string, h: number, sizes: string, eager = false) =>
+  shot(name, 1440, h, sizes, eager);
 const phone = (name: string, sizes: string, eager = false) => shot(name, 780, 1688, sizes, eager);
 const pc = (n: number) => `${+(n * 100).toFixed(3)}%`;
 
 /** A red label on a picture, at a point given as fractions of it. */
-function Chip({ x, y, children, end }: { x: number; y: number; children: ReactNode; end?: boolean }) {
+function Chip({
+  x,
+  y,
+  children,
+  end,
+}: {
+  x: number;
+  y: number;
+  children: ReactNode;
+  end?: boolean;
+}) {
   return (
-    <span className="v-chip" data-end={end ? "" : undefined} style={{ left: pc(x), top: pc(y) } as CSSProperties} aria-hidden="true">
+    <span
+      className="v-chip"
+      data-end={end ? "" : undefined}
+      style={{ left: pc(x), top: pc(y) } as CSSProperties}
+      aria-hidden="true"
+    >
       {children}
     </span>
   );
@@ -93,7 +109,17 @@ function Browser({
   );
 }
 
-function Phone({ img, alt, className = "", children }: { img: ReturnType<typeof phone>; alt: string; className?: string; children?: ReactNode }) {
+function Phone({
+  img,
+  alt,
+  className = "",
+  children,
+}: {
+  img: ReturnType<typeof phone>;
+  alt: string;
+  className?: string;
+  children?: ReactNode;
+}) {
   return (
     <div className={`s-frame s-frame--phone ${className}`}>
       <div className="s-frame__screen">
@@ -149,7 +175,14 @@ export default function ShowroomPage() {
           <div className="v-hero__ground" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              {...getImageProps({ src: "/stone/statuarietto.jpg", width: 2400, height: 2214, alt: "", sizes: "(min-width: 64rem) 100vw, 150vw", loading: "eager" }).props}
+              {...getImageProps({
+                src: "/stone/statuarietto.jpg",
+                width: 2400,
+                height: 2214,
+                alt: "",
+                sizes: "(min-width: 64rem) 100vw, 150vw",
+                loading: "eager",
+              }).props}
               alt=""
             />
           </div>
@@ -291,7 +324,6 @@ export default function ShowroomPage() {
               </Chip>
             </Browser>
           </article>
-
         </section>
 
         {/* ---------- StoneVision inside ---------- */}
@@ -328,14 +360,21 @@ export default function ShowroomPage() {
           </div>
           <ol className="s-flow">
             <li>
-              <Phone img={phone("m-quote", "(min-width: 56rem) 18vw, 60vw")} alt="The Request a quote form on a phone: name, phone number, how much they need, and a message." />
+              <Phone
+                img={phone("m-quote", "(min-width: 56rem) 18vw, 60vw")}
+                alt="The Request a quote form on a phone: name, phone number, how much they need, and a message."
+              />
               <p className="x-label s-flow__no">1 · They ask</p>
               <h3>Name and phone, no sign-up</h3>
             </li>
             <li>
               <div className="s-card s-card--lead">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img {...shot("lead", 558, 262, "(min-width: 56rem) 26vw, 80vw")} alt="The new lead in StoneX: the buyer, the stone and block code, the quantity, and a WhatsApp button." loading="lazy" />
+                <img
+                  {...shot("lead", 558, 262, "(min-width: 56rem) 26vw, 80vw")}
+                  alt="The new lead in StoneX: the buyer, the stone and block code, the quantity, and a WhatsApp button."
+                  loading="lazy"
+                />
               </div>
               <p className="x-label s-flow__no">2 · It lands in StoneX</p>
               <h3>A lead, with the stone</h3>

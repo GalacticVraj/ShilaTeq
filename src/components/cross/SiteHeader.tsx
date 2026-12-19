@@ -47,7 +47,11 @@ export function SiteHeader({
       <SiteMenu
         id="x-menu"
         tone="light"
-        groups={[{ label: "Products", links }, ...more, { label: "Customers", links: [{ href: APP_LOGIN, label: "Log in to StoneX" }] }]}
+        groups={[
+          { label: "Products", links },
+          ...more,
+          { label: "Customers", links: [{ href: APP_LOGIN, label: "Log in to StoneX" }] },
+        ]}
         cta={{ href: demo, label: "Book a demo" }}
         className="x-top__menu"
       />

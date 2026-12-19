@@ -39,7 +39,6 @@ export const viewport: Viewport = {
   themeColor: "#111715",
 };
 
-
 const DESCRIPTION =
   "StoneX ERP and StoneVision for stone, marble and tile businesses: every block, slab, order, payment and worker in one place, and your slabs shown on a buyer's floor before they visit.";
 
