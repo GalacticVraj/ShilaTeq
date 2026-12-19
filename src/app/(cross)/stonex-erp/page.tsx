@@ -1,5 +1,7 @@
 import type { CSSProperties, ImgHTMLAttributes, ReactNode } from "react";
 import type { Metadata } from "next";
+import { DrawnBand } from "@/components/cross/DrawnBand";
+import { ErpArt } from "@/components/cross/PageArt";
 import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
 import { Contact, waLink } from "@/components/cross/Contact";
@@ -321,6 +323,19 @@ export default function StonexErpPage() {
         </section>
 
         {/* ---------- Loop: the difference ---------- */}
+        <DrawnBand
+          id="e-band"
+          art={<ErpArt />}
+          kicker="In a nutshell"
+          title="Your whole office on one system."
+          text="Stock, quotations, orders, GST invoices, dispatch, payments and workers in one place. The office, the workers' phones and your showroom all read the same numbers."
+          points={[
+            "GST invoices, quotes and gate passes in a tap",
+            "Workers record their cuts on a phone",
+            "Who owes you, and how much, at a glance",
+          ]}
+        />
+
         <section id="loop" className="e-sec e-sec--light e-loop" aria-labelledby="e-loop-title">
           <div className="e-head e-reveal">
             <p className="x-label e-head__no">What makes StoneX different</p>
