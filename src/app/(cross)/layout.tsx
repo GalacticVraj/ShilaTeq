@@ -44,14 +44,15 @@ const DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: "ShilaTeq — Stone, intelligently managed",
+  title: "ShilaTeq — ERP and StoneVision for stone and tile businesses",
   description: DESCRIPTION,
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     siteName: "ShilaTeq",
+    url: "/",
     locale: "en_IN",
-    title: "ShilaTeq — Stone, intelligently managed",
+    title: "ShilaTeq — ERP and StoneVision for stone and tile businesses",
     description: DESCRIPTION,
     images: [OG_IMAGE],
   },

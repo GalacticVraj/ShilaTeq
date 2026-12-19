@@ -32,7 +32,7 @@ import "./intro.css";
  */
 
 export const metadata: Metadata = {
-  title: "ShilaTeq — Stone, intelligently managed",
+  title: "ShilaTeq — ERP and StoneVision for stone and tile businesses",
   alternates: { canonical: "/" },
 };
 
