@@ -2,7 +2,13 @@
 
 import { useState, type ImgHTMLAttributes, type ReactNode } from "react";
 
-type Shot = { query: string; note: string; img: ImgHTMLAttributes<HTMLImageElement>; alt: string; labels: ReactNode };
+type Shot = {
+  query: string;
+  note: string;
+  img: ImgHTMLAttributes<HTMLImageElement>;
+  alt: string;
+  labels: ReactNode;
+};
 
 /** Two real searches in the Showroom, one tab each: the query, what it shows, how it was read. */
 export default function SearchShots({ shots }: { shots: Shot[] }) {
@@ -26,7 +32,12 @@ export default function SearchShots({ shots }: { shots: Shot[] }) {
           </button>
         ))}
       </div>
-      <div id="s-search-panel" role="tabpanel" aria-labelledby={`s-search-tab-${on}`} className="s-frame s-frame--browser">
+      <div
+        id="s-search-panel"
+        role="tabpanel"
+        aria-labelledby={`s-search-tab-${on}`}
+        className="s-frame s-frame--browser"
+      >
         <span className="s-frame__bar" aria-hidden="true">
           <i />
           <i />

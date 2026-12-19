@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
+import { site } from "@/config/site";
+import { OG_IMAGE } from "./og";
 import "./cross.css";
 
 /**
- * Root layout for the Cross-Section prototype (hero + section 2 only, for review).
- * Its own route group and root layout, so it never shares CSS or fonts with the
- * KERF or legacy routes. Not linked from anywhere and not indexed.
+ * Root layout of the live site's pages (home, StoneX ERP, StoneVision, Showroom): its own route
+ * group and root layout, so it never shares CSS or fonts with the KERF or legacy routes. Indexed,
+ * with a share card (public/og-card.png); /proto stays out of search on its own.
  */
 
 // Display voice: Archivo's width axis, set expanded in CSS. next/font can only
@@ -37,10 +39,23 @@ export const viewport: Viewport = {
   themeColor: "#111715",
 };
 
+const DESCRIPTION =
+  "StoneX ERP and StoneVision for stone, marble and tile businesses: every block, slab, order, payment and worker in one place, and your slabs shown on a buyer's floor before they visit.";
+
 export const metadata: Metadata = {
-  title: "Cross-Section prototype — ShilaTeq",
-  description: "Throwaway visual prototype for review. Fictional sample data.",
-  robots: { index: false, follow: false },
+  metadataBase: new URL(site.url),
+  title: "ShilaTeq — Stone, intelligently managed",
+  description: DESCRIPTION,
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    siteName: "ShilaTeq",
+    locale: "en_IN",
+    title: "ShilaTeq — Stone, intelligently managed",
+    description: DESCRIPTION,
+    images: [OG_IMAGE],
+  },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
 };
 
 export default function CrossLayout({ children }: Readonly<{ children: React.ReactNode }>) {

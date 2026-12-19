@@ -1,7 +1,8 @@
 import type { CSSProperties, ImgHTMLAttributes, ReactNode } from "react";
 import type { Metadata } from "next";
+import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
-import { Contact } from "@/components/cross/Contact";
+import { Contact, waLink } from "@/components/cross/Contact";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import YardSearch from "./YardSearch";
 import "./erp.css";
@@ -20,9 +21,14 @@ import "./erp.css";
 
 export const metadata: Metadata = {
   title: "StoneX ERP — ShilaTeq",
+  description:
+    "StoneX ERP runs a stone yard on one screen: blocks and slabs with QR tags, quotations, orders, GST invoices, dispatch, payments and workers.",
+  alternates: { canonical: "/stonex-erp" },
+  openGraph: { title: "StoneX ERP — ShilaTeq", url: "/stonex-erp", images: [OG_IMAGE] },
 };
 
-const DEMO_MAIL = "mailto:shilateq@gmail.com?subject=" + encodeURIComponent("StoneX demo request");
+// Book a demo opens a WhatsApp chat (what yard owners use); the Contact card keeps email
+const DEMO = waLink("Hi ShilaTeq, I'd like a demo of StoneX ERP for my yard.");
 
 const DASH = { src: "/product/stonex/dashboard-demo.png", w: 2880, h: 1720, shown: 1240 };
 const INV = { src: "/product/stonex/inventory-demo.png", w: 2880, h: 1716 };
@@ -95,14 +101,50 @@ const SHOWROOM = [
 ] as const;
 
 const MODULES: [string, string, ReactNode][] = [
-  ["Stock & QR", "Find any piece fast.", <path key="i" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" />],
+  [
+    "Stock & QR",
+    "Find any piece fast.",
+    <path
+      key="i"
+      d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"
+    />,
+  ],
   ["Cutting", "Know each slab’s real cost.", <path key="i" d="M3 5h18v14H3zM9 5v14M15 5v14" />],
-  ["Sales", "Quote, order, GST invoice.", <path key="i" d="M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h3" />],
-  ["Dispatch", "Know what left the gate.", <path key="i" d="M2 6h12v10H2zM14 9h4l3 3.5V16h-7M5.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM17.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />],
+  [
+    "Sales",
+    "Quote, order, GST invoice.",
+    <path key="i" d="M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h3" />,
+  ],
+  [
+    "Dispatch",
+    "Know what left the gate.",
+    <path
+      key="i"
+      d="M2 6h12v10H2zM14 9h4l3 3.5V16h-7M5.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM17.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"
+    />,
+  ],
   ["Payments", "Know who owes you.", <path key="i" d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2" />],
-  ["Workers", "In Hindi, works offline.", <path key="i" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M17 14c2.5.4 4 2.7 4 6" />],
-  ["Purchases", "Stock in without typing twice.", <path key="i" d="M3 4h2.5l2 11h11l2-8H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" />],
-  ["Reports", "P&L and margin, to Excel or PDF.", <path key="i" d="M4 20V11M10 20V5M16 20v-6M3 20h18" />],
+  [
+    "Workers",
+    "In Hindi, works offline.",
+    <path
+      key="i"
+      d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M17 14c2.5.4 4 2.7 4 6"
+    />,
+  ],
+  [
+    "Purchases",
+    "Stock in without typing twice.",
+    <path
+      key="i"
+      d="M3 4h2.5l2 11h11l2-8H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+    />,
+  ],
+  [
+    "Reports",
+    "P&L and margin, to Excel or PDF.",
+    <path key="i" d="M4 20V11M10 20V5M16 20v-6M3 20h18" />,
+  ],
 ];
 
 const FAQ: [string, string][] = [
@@ -114,7 +156,10 @@ const FAQ: [string, string][] = [
     "What happens when a buyer enquires?",
     "It lands in StoneX as a lead with the stone they chose. Reply on WhatsApp in one tap, then quote, order and invoice in StoneX.",
   ],
-  ["Will my yard team use it?", "Worker screens are in Hindi and English, run on a phone, and keep working offline."],
+  [
+    "Will my yard team use it?",
+    "Worker screens are in Hindi and English, run on a phone, and keep working offline.",
+  ],
   ["Does it connect to Tally?", "Not directly. Every report exports to Excel or PDF."],
 ];
 
@@ -158,9 +203,20 @@ function Marks({ marks, w, h }: { marks: Mark[]; w: number; h: number }) {
 }
 
 /** A window on the inventory screenshot: just the part `v`, at its own shape. */
-function Window({ img, v, className }: { img: ImgHTMLAttributes<HTMLImageElement>; v: View; className?: string }) {
+function Window({
+  img,
+  v,
+  className,
+}: {
+  img: ImgHTMLAttributes<HTMLImageElement>;
+  v: View;
+  className?: string;
+}) {
   return (
-    <span className={["e-win", className].filter(Boolean).join(" ")} style={{ aspectRatio: `${v.w} / ${v.h}` }}>
+    <span
+      className={["e-win", className].filter(Boolean).join(" ")}
+      style={{ aspectRatio: `${v.w} / ${v.h}` }}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         {...img}
@@ -204,9 +260,16 @@ export default function StonexErpPage() {
     sizes: "(min-width: 64rem) 60vw, 240vw",
   });
   const slabImg = (sizes: string) =>
-    getImageProps({ src: "/stone/statuarietto-slab.jpg", width: 1240, height: 2214, alt: "", sizes }).props;
+    getImageProps({
+      src: "/stone/statuarietto-slab.jpg",
+      width: 1240,
+      height: 2214,
+      alt: "",
+      sizes,
+    }).props;
   const stone = (file: string) =>
-    getImageProps({ src: `/stone/${file}.jpg`, width: 1200, height: 1200, alt: "", sizes: "12rem" }).props;
+    getImageProps({ src: `/stone/${file}.jpg`, width: 1200, height: 1200, alt: "", sizes: "12rem" })
+      .props;
 
   return (
     <div className="e-page">
@@ -214,7 +277,7 @@ export default function StonexErpPage() {
         home={{ href: "/", label: "ShilaTeq home" }}
         links={PRODUCTS}
         more={ON_THIS_PAGE}
-        demo={DEMO_MAIL}
+        demo={DEMO}
       />
 
       <main id="main">
@@ -236,7 +299,7 @@ export default function StonexErpPage() {
               Stock, sales and payments in one system, with your stock online for buyers.
             </p>
             <div className="e-hero__ctas">
-              <a href={DEMO_MAIL} className="x-btn x-btn--signal e-cta">
+              <a href={DEMO} className="x-btn x-btn--signal e-cta">
                 Book a demo <span aria-hidden="true">→</span>
               </a>
               <a href="#loop" className="x-link-cut">
@@ -402,7 +465,7 @@ export default function StonexErpPage() {
               See it on your own stock.
             </h2>
             <div className="e-faq__ctas">
-              <a href={DEMO_MAIL} className="x-btn x-btn--signal e-cta">
+              <a href={DEMO} className="x-btn x-btn--signal e-cta">
                 Book a demo <span aria-hidden="true">→</span>
               </a>
             </div>

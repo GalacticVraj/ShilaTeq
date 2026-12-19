@@ -17,13 +17,13 @@ export const site = {
     "Your whole yard on one phone — every block, every rupee, every worker, every customer.",
 
   /** GATE-ZERO [Founder A2]: branded production domain. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? null,
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.shilateq.com",
 
   /**
    * GATE-ZERO [Founder]: WhatsApp business number in international format
    * without "+" (e.g. "9198XXXXXXXX"). Null = doors degrade per A-004.
    */
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? null,
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "917043765580", // Vraj (the number on every Contact card)
 
   /**
    * GATE-ZERO [Founder C11/D21]: the public demo application URL

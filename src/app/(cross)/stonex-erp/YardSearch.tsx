@@ -134,72 +134,72 @@ export default function YardSearch() {
 
       {/* Room for every result shown, so the page below never jumps while it types. */}
       <div className="e-ask__out">
-      <div className="e-ask__col">
-      <p className="e-step" aria-hidden="true">
-        <span>2</span> StoneX understands
-      </p>
-      {chips.length > 0 || words.length > 0 ? (
-        <ul className="e-ask__read" aria-label="What StoneX understood">
-          {chips.map((c) => (
-            <li key={c} className="e-chip">
-              {c}
-            </li>
-          ))}
-          {words.map((w) =>
-            w.read ? (
-              <li key={`${w.typed}>${w.read}`} className="e-chip e-chip--fixed">
-                <span aria-hidden="true">
-                  <s>{w.typed}</s> → {w.read}
-                </span>
-                <span className="sr-only">
-                  {w.typed}, read as {w.read}
-                </span>
-              </li>
-            ) : (
-              <li key={w.typed} className={w.miss ? "e-chip e-chip--miss" : "e-chip"}>
-                {w.typed}
-                {w.miss && <span className="sr-only">, not found</span>}
-              </li>
-            ),
+        <div className="e-ask__col">
+          <p className="e-step" aria-hidden="true">
+            <span>2</span> StoneX understands
+          </p>
+          {chips.length > 0 || words.length > 0 ? (
+            <ul className="e-ask__read" aria-label="What StoneX understood">
+              {chips.map((c) => (
+                <li key={c} className="e-chip">
+                  {c}
+                </li>
+              ))}
+              {words.map((w) =>
+                w.read ? (
+                  <li key={`${w.typed}>${w.read}`} className="e-chip e-chip--fixed">
+                    <span aria-hidden="true">
+                      <s>{w.typed}</s> → {w.read}
+                    </span>
+                    <span className="sr-only">
+                      {w.typed}, read as {w.read}
+                    </span>
+                  </li>
+                ) : (
+                  <li key={w.typed} className={w.miss ? "e-chip e-chip--miss" : "e-chip"}>
+                    {w.typed}
+                    {w.miss && <span className="sr-only">, not found</span>}
+                  </li>
+                ),
+              )}
+            </ul>
+          ) : (
+            <p className="e-ask__none">Everything in the yard, until you type.</p>
           )}
-        </ul>
-      ) : (
-        <p className="e-ask__none">Everything in the yard, until you type.</p>
-      )}
-      </div>
+        </div>
 
-      <div className="e-ask__col">
-      <p className="e-step" aria-hidden="true">
-        <span>3</span> Found in the yard
-      </p>
-      {results.length ? (
-        <ol className="e-ask__results" aria-label="Matching blocks">
-          {results.slice(0, SHOWN).map((s) => (
-            <li key={s.code} className="e-ask__row">
-              <span className="e-ask__code">{s.code}</span>
-              <span className="e-ask__name">
-                {s.variety} <small>{s.type}</small>
-              </span>
-              <span className="e-ask__size">
-                {ft(s.l)} × {ft(s.w)} ft
-              </span>
-              <span className="e-ask__zone">{s.zone}</span>
-              <span className="e-ask__status" data-s={s.status}>
-                {STATUS[s.status]}
-              </span>
-              <span className="e-ask__rate">{s.rate ? `${rupees(s.rate)}/sq ft` : "—"}</span>
-            </li>
-          ))}
-          {results.length > SHOWN && (
-            <li className="e-ask__more x-label">and {results.length - SHOWN} more</li>
+        <div className="e-ask__col">
+          <p className="e-step" aria-hidden="true">
+            <span>3</span> Found in the yard
+          </p>
+          {results.length ? (
+            <ol className="e-ask__results" aria-label="Matching blocks">
+              {results.slice(0, SHOWN).map((s) => (
+                <li key={s.code} className="e-ask__row">
+                  <span className="e-ask__code">{s.code}</span>
+                  <span className="e-ask__name">
+                    {s.variety} <small>{s.type}</small>
+                  </span>
+                  <span className="e-ask__size">
+                    {ft(s.l)} × {ft(s.w)} ft
+                  </span>
+                  <span className="e-ask__zone">{s.zone}</span>
+                  <span className="e-ask__status" data-s={s.status}>
+                    {STATUS[s.status]}
+                  </span>
+                  <span className="e-ask__rate">{s.rate ? `${rupees(s.rate)}/sq ft` : "—"}</span>
+                </li>
+              ))}
+              {results.length > SHOWN && (
+                <li className="e-ask__more x-label">and {results.length - SHOWN} more</li>
+              )}
+            </ol>
+          ) : (
+            <p className="e-ask__none">
+              No block matches all of that. Every word has to match something the yard recorded.
+            </p>
           )}
-        </ol>
-      ) : (
-        <p className="e-ask__none">
-          No block matches all of that. Every word has to match something the yard recorded.
-        </p>
-      )}
-      </div>
+        </div>
       </div>
     </div>
   );

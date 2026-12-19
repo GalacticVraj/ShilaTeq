@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
 import { Contact, waLink } from "@/components/cross/Contact";
 import { SiteHeader } from "@/components/cross/SiteHeader";
@@ -21,6 +22,10 @@ import "./vision.css";
 
 export const metadata: Metadata = {
   title: "StoneVision — ShilaTeq",
+  description:
+    "StoneVision lays your real slab on your buyer's own floor, from one photo of their room, so they choose before they visit the yard.",
+  alternates: { canonical: "/stonevision" },
+  openGraph: { title: "StoneVision — ShilaTeq", url: "/stonevision", images: [OG_IMAGE] },
 };
 
 const DEMO_MAIL =

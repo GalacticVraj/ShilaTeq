@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { getImageProps } from "next/image";
-import { Contact } from "@/components/cross/Contact";
+import { Contact, waLink } from "@/components/cross/Contact";
 import { FilmLoop } from "@/components/cross/FilmLoop";
 import { FilmScenes } from "@/components/cross/FilmScenes";
+import { HowItWorks } from "@/components/cross/HowItWorks";
+import { ChapterRail } from "@/components/cross/ChapterRail";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import "./chapters.css";
 import "./intro.css";
@@ -31,9 +33,11 @@ import "./intro.css";
 
 export const metadata: Metadata = {
   title: "ShilaTeq — Stone, intelligently managed",
+  alternates: { canonical: "/" },
 };
 
-const DEMO_MAIL = "mailto:shilateq@gmail.com?subject=" + encodeURIComponent("StoneX demo request");
+// Book a demo opens a WhatsApp chat (what yard owners use); the Contact card keeps email
+const DEMO = waLink("Hi ShilaTeq, I'd like a demo of StoneX for my yard.");
 
 // The real StoneX inventory screen (fictional "Demo Stone Yard").
 const SHOT = { src: "/product/stonex/inventory-demo.png", w: 2880, h: 1716 };
@@ -354,8 +358,10 @@ export default function ChaptersPrototype() {
           { href: "/stonevision", label: "StoneVision" },
           { href: "/showroom", label: "Showroom" },
         ]}
-        demo={DEMO_MAIL}
+        demo={DEMO}
       />
+
+      <ChapterRail />
 
       <main id="main">
         {/* ---------- Opening: the film, the cut, the name ---------- */}
@@ -383,7 +389,7 @@ export default function ChaptersPrototype() {
                   <strong>ERP + visualisation,</strong> built for natural stone.
                 </p>
                 <div className="c-hero__ctas">
-                  <a href={DEMO_MAIL} className="x-btn x-btn--signal c-hero__cta">
+                  <a href={DEMO} className="x-btn x-btn--signal c-hero__cta">
                     Book a demo <span aria-hidden="true">→</span>
                   </a>
                   <a href="#stonex" className="x-link-cut">
@@ -446,6 +452,9 @@ export default function ChaptersPrototype() {
         </section>
 
         {/* ---------- StoneX: a camera over the real screen ---------- */}
+        {/* ---------- How it works: the three drawn steps ---------- */}
+        <HowItWorks />
+
         <section id="stonex" className="c-x on-light" aria-labelledby="c-x-title">
           <div className="c-x__open">
             <p className="x-label c-x__kicker">Chapter 01 · the yard</p>
@@ -622,7 +631,7 @@ export default function ChaptersPrototype() {
         {/* ---------- End ---------- */}
         <section className="c-end" aria-labelledby="c-end-title">
           <h2 id="c-end-title" className="c-end__title x-display">
-            <a href={DEMO_MAIL}>
+            <a href={DEMO}>
               Book a demo <span aria-hidden="true">→</span>
             </a>
           </h2>
