@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import { DrawnBand } from "@/components/cross/DrawnBand";
-import { ShowroomArt } from "@/components/cross/PageArt";
 import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
 import { Contact, waLink } from "@/components/cross/Contact";
+import { LegalLinks } from "@/components/cross/LegalLinks";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import SearchShots from "./SearchShots";
 // The product pages' shared system (hero on marble, sections, chips, FAQ, footer) lives in vision.css.
@@ -134,17 +134,14 @@ function Phone({
 }
 
 const FAQ: [string, string][] = [
-  [
-    "Will sold stone still show?",
-    "Only available stock is listed. When you sell or reserve a stone in StoneX, it leaves the showroom by itself.",
-  ],
+  ["Will sold stone still show?", "No. Sold or reserved stone leaves the showroom by itself."],
   [
     "How do buyers find my showroom?",
-    "Your showroom link goes out with your quotes, invoices and dispatch messages on WhatsApp, and as a QR code on printed invoices and quotations. Share it anywhere else too.",
+    "The link goes out with your quotes and invoices, on WhatsApp and as a printed QR code.",
   ],
   [
     "Do I need StoneX ERP?",
-    "Yes. The showroom is fed from your StoneX stock, photos and prices, and its enquiries arrive in StoneX as leads.",
+    "Yes. It shows your StoneX stock, and enquiries arrive there as leads.",
   ],
 ];
 
@@ -232,12 +229,10 @@ export default function ShowroomPage() {
         {/* ---------- What buyers see ---------- */}
         <DrawnBand
           id="s-band"
-          art={<ShowroomArt />}
-          kicker="In a nutshell"
+          film="showroom-loop"
           title="Your stone, on every buyer's phone."
-          text="A showroom link with the stone you have in stock. Buyers browse it on their phone at any hour, and ask you for a quote on the slab they like."
           points={[
-            "One link for WhatsApp, Instagram and your website",
+            "One link to share anywhere",
             "Shows the stone you have, with sizes",
             "A quote request on every slab",
           ]}
@@ -245,7 +240,6 @@ export default function ShowroomPage() {
 
         <section id="buyers" className="v-sec v-sec--light" aria-labelledby="s-buyers">
           <div className="v-head v-reveal">
-            <p className="x-label v-head__no">What buyers see</p>
             <h2 id="s-buyers" className="v-head__title">
               Your yard, open day and night.
             </h2>
@@ -253,7 +247,6 @@ export default function ShowroomPage() {
 
           <article className="s-feat" aria-labelledby="s-f1">
             <div className="s-feat__copy">
-              <p className="x-label s-feat__no">01 · Browse</p>
               <h3 id="s-f1" className="s-feat__title">
                 Walk the aisle.
               </h3>
@@ -271,7 +264,6 @@ export default function ShowroomPage() {
 
           <article className="s-feat s-feat--flip" aria-labelledby="s-f2">
             <div className="s-feat__copy">
-              <p className="x-label s-feat__no">02 · Search</p>
               <h3 id="s-f2" className="s-feat__title">
                 Search the way buyers talk.
               </h3>
@@ -307,7 +299,6 @@ export default function ShowroomPage() {
 
           <article className="s-feat" aria-labelledby="s-f3">
             <div className="s-feat__copy">
-              <p className="x-label s-feat__no">03 · Decide</p>
               <h3 id="s-f3" className="s-feat__title">
                 Every stone, its full record.
               </h3>
@@ -345,7 +336,6 @@ export default function ShowroomPage() {
         <section className="v-sec v-sec--ink s-vision" aria-labelledby="s-vision">
           <div className="s-feat s-feat--flip">
             <div className="s-feat__copy">
-              <p className="x-label v-head__no">04 · Visualize</p>
               <h2 id="s-vision" className="v-head__title">
                 On their floor, before they visit.
               </h2>
@@ -368,7 +358,6 @@ export default function ShowroomPage() {
         {/* ---------- Enquiry to sale ---------- */}
         <section id="enquiry" className="v-sec v-sec--deep" aria-labelledby="s-enquiry">
           <div className="v-head v-reveal">
-            <p className="x-label v-head__no">From enquiry to sale</p>
             <h2 id="s-enquiry" className="v-head__title">
               They ask. You know which stone.
             </h2>
@@ -395,13 +384,11 @@ export default function ShowroomPage() {
               <h3>A lead, with the stone</h3>
             </li>
           </ol>
-          <p className="s-flow__cap x-label">Fictional demo yard and buyer</p>
         </section>
 
         {/* ---------- FAQ + Book a demo ---------- */}
         <section id="faq" className="v-sec v-sec--light v-faq" aria-labelledby="s-faq">
           <div className="v-faq__lead">
-            <p className="x-label v-head__no">Questions</p>
             <h2 id="s-faq" className="v-head__title">
               Open your yard online.
             </h2>
@@ -424,7 +411,7 @@ export default function ShowroomPage() {
             ))}
           </div>
         </section>
-        <Contact />
+        <Contact here="/showroom" />
       </main>
 
       <footer className="v-foot x-label">
@@ -438,7 +425,8 @@ export default function ShowroomPage() {
           </span>
           <span className="sr-only">ShilaTeq</span>
         </span>
-        <span>screens: StoneX’s Showroom on a fictional demo yard · stone photos: samples</span>
+        <span>fictional demo yard · sample photos</span>
+        <LegalLinks />
         <span>© 2026 ShilaTeq</span>
       </footer>
     </div>

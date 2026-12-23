@@ -467,9 +467,6 @@
   background: var(--color-signal);
   opacity: 0;
 }
-.c-x__kicker {
-  color: var(--color-slate);
-}
 .c-x__title {
   font-size: clamp(3.4rem, 14.5vw, 17rem);
   line-height: 0.85;
@@ -557,10 +554,6 @@
   line-height: 1.1;
 }
 .c-cap .x-label {
-  color: var(--color-slate);
-}
-.c-x__note {
-  padding: 0 var(--g) 3rem;
   color: var(--color-slate);
 }
 @media (width < 40rem) {
@@ -671,9 +664,6 @@
 .c-v__stage > :not(.c-v__room) {
   position: relative;
   z-index: 2;
-}
-.c-v__kicker {
-  color: rgb(230 240 120 / 0.85);
 }
 .c-v__title {
   font-size: clamp(2.2rem, 10.4vw, 13rem);
@@ -793,7 +783,6 @@
   .c-v__stage {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .c-v__kicker,
   .c-v__title {
     grid-column: 1 / -1;
   }
@@ -974,9 +963,7 @@
 }
 
 /* ---------- Phones and small tablets: simple, no empty screens ---------- */
-.c-x__list,
-.c-x__more,
-.c-more {
+.c-x__list {
   display: none;
 }
 @media (width < 56rem) {
@@ -987,19 +974,6 @@
   .c-x__open {
     min-height: 0;
     padding: 4.5rem var(--g) 2rem;
-  }
-  .c-more {
-    display: inline-flex;
-    justify-self: start;
-    margin-top: 1rem;
-    color: inherit;
-  }
-  .c-x__more {
-    display: block;
-    padding: 0 var(--g) 4rem;
-  }
-  .c-x__more .c-more {
-    margin-top: 0;
   }
   /* The floor gets its own room under the words (it lies about 20rem deep). */
   .c-v__stage {
@@ -1055,9 +1029,6 @@
   }
   .c-x__list li:nth-child(n + 6) {
     display: none;
-  }
-  .c-x__note {
-    padding-bottom: 0.5rem;
   }
   /* Three stones are enough to say it. */
   .c-slab:nth-child(n + 4) {
@@ -1777,4 +1748,35 @@
   to {
     transform: rotateY(28deg) translateX(-22vw);
   }
+}
+
+/* A chapter's button to its own page: solid, in the ink of its ground. */
+.c-page .c-more {
+  justify-self: start;
+  margin-top: 0.75rem;
+  border-radius: 999px;
+  background: var(--color-obsidian);
+  color: var(--color-bone);
+}
+.c-page .c-v .c-more {
+  background: var(--color-acid);
+  color: var(--color-obsidian);
+}
+.c-page .c-more:hover {
+  background: var(--color-signal);
+  color: var(--color-obsidian);
+}
+
+/* Wide screens: the stones stand in perspective, their names would collide; read out, not shown. */
+@media (min-width: 40rem) {
+  .c-slab__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.c-x__more {
+  padding: 1rem var(--g) clamp(3rem, 8svh, 5rem);
 }

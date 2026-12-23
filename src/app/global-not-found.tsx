@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 
 /**
- * Unmatched URLs. With two root layouts ((site) and (kerf)) there is no single
- * layout to compose a 404 from (Next.js `global-not-found`, see next.config.ts).
+ * Unmatched URLs (Next.js `global-not-found`, see next.config.ts).
  *
  * Deliberately self-contained, like global-error.tsx: Next adds this module to
  * EVERY route's tree, so anything it imports (fonts, global CSS, chrome) would
- * ship on every page of both designs. Inline styles only; no imports.
- * Segment-level 404s inside (site) still use (site)/not-found with full chrome.
+ * ship on every page. Inline styles only; no imports.
  */
 export const metadata: Metadata = {
   title: "Page not found — ShilaTeq",
@@ -16,10 +14,9 @@ export const metadata: Metadata = {
 
 const links = [
   ["Home", "/"],
-  ["Product", "/product"],
-  ["Demo", "/demo"],
-  ["Pricing", "/pricing"],
-  ["Contact", "/contact"],
+  ["StoneX ERP", "/stonex-erp"],
+  ["StoneVision", "/stonevision"],
+  ["Showroom", "/showroom"],
 ] as const;
 
 export default function GlobalNotFound() {

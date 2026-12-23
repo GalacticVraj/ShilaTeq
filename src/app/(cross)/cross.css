@@ -1994,3 +1994,17 @@
     filter: brightness(0.3);
   }
 }
+
+/* The legal pages' links in every footer. */
+.x-legal {
+  display: flex;
+  gap: 1.25rem;
+}
+.x-legal a {
+  padding-block: 0.35rem;
+}
+.x-legal a:hover {
+  color: var(--color-bone);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

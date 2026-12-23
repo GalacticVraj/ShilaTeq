@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { DrawnBand } from "@/components/cross/DrawnBand";
-import { VisionArt } from "@/components/cross/PageArt";
 import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
 import { Contact, waLink } from "@/components/cross/Contact";
+import { LegalLinks } from "@/components/cross/LegalLinks";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import HeroCompare from "./HeroCompare";
 import HowItWorks from "./HowItWorks";
@@ -36,21 +36,15 @@ const WA = waLink("Hi ShilaTeq, I'd like a demo of StoneVision for my yard.");
 const V = "/vision-demo";
 
 const FAQ: [string, string][] = [
-  [
-    "Is the buyer’s photo uploaded anywhere?",
-    "No. StoneVision runs in their browser and the room photo stays on their phone. Only the floor finder itself downloads, once.",
-  ],
+  ["Is the buyer’s photo uploaded anywhere?", "No. It stays on their phone."],
   [
     "What does it show the stone on?",
-    "Floors. It finds the floor in the photo, or the buyer taps it, and lays the slab on it in the room’s perspective.",
+    "Floors. It finds the floor in the photo, or the buyer taps it.",
   ],
-  [
-    "What do I need to offer it?",
-    "Your ShilaTeq Showroom, and slabs photographed with the slab camera in StoneX. Each slab is shown from its own photo.",
-  ],
+  ["What do I need to offer it?", "Your Showroom, and a StoneX photo of each slab."],
   [
     "Is the picture exact?",
-    "It’s a preview to help buyers choose. Colour and veins come from the slab’s own photo; size is approximate unless the buyer measures two points on the floor.",
+    "It’s a preview. Colour and veins come from the slab’s own photo; size is approximate.",
   ],
 ];
 
@@ -150,19 +144,15 @@ export default function StoneVisionPage() {
                 after: result(`result-hall-${HERO_RESULT[k]}`, HERO_SIZES, k === 0),
               }))}
             />
-            <figcaption className="x-label">
-              Made by StoneVision · demo room and slabs · drag to compare, tap a stone
-            </figcaption>
+            <figcaption className="x-label">Made by StoneVision · drag to compare</figcaption>
           </figure>
         </section>
 
         {/* ---------- Live demo ---------- */}
         <DrawnBand
           id="v-band"
-          art={<VisionArt />}
-          kicker="In a nutshell"
+          film="vision-loop"
           title="One photo, and they see it on their floor."
-          text="Your buyer sends a photo of their room. StoneVision lays your real slab on that floor, book-matched, so they choose the stone before they visit the yard."
           points={[
             "One photo of their room is enough",
             "Your real slab, not a stock texture",
@@ -172,14 +162,10 @@ export default function StoneVisionPage() {
 
         <section id="try" className="v-sec v-sec--ink v-try" aria-labelledby="v-try">
           <div className="v-head v-reveal">
-            <p className="x-label v-head__no">Live demo</p>
             <h2 id="v-try" className="v-head__title">
               Now try your own room.
             </h2>
-            <p className="v-head__text">
-              Take a photo of any room and pick a stone. This is the real StoneVision, the one your
-              buyers would use.
-            </p>
+            <p className="v-head__text">Take a photo of any room and pick a stone.</p>
           </div>
           <StoneVisionDemo />
         </section>
@@ -187,7 +173,6 @@ export default function StoneVisionPage() {
         {/* ---------- How it works ---------- */}
         <section id="how" className="v-sec v-how" aria-labelledby="v-how">
           <div className="v-head v-reveal">
-            <p className="x-label v-head__no">How it works</p>
             <h2 id="v-how" className="v-head__title">
               From your stock to their room.
             </h2>
@@ -206,14 +191,10 @@ export default function StoneVisionPage() {
         {/* ---------- Backlit stone ---------- */}
         <section className="v-sec v-glowsec" aria-labelledby="v-glow">
           <div className="v-glowsec__head">
-            <p className="x-label v-head__no">Stone, alive</p>
             <h2 id="v-glow" className="v-head__title">
               Put a lamp behind it.
             </h2>
-            <p className="v-head__text">
-              Onyx and thin marble let light through. Move the lamp, or drag it on your phone, and
-              watch the stone glow from within.
-            </p>
+            <p className="v-head__text">Move the lamp and watch the stone glow.</p>
           </div>
           {/* ponytail: stand-in slab until the owner's onyx photo arrives; add it to this list (first) */}
           <BacklitStone stones={[{ name: "Calacatta Gold", src: "/stone/calacatta-gold.jpg" }]} />
@@ -222,7 +203,6 @@ export default function StoneVisionPage() {
         {/* ---------- FAQ + Book a demo ---------- */}
         <section id="faq" className="v-sec v-sec--light v-faq" aria-labelledby="v-faq">
           <div className="v-faq__lead">
-            <p className="x-label v-head__no">Questions</p>
             <h2 id="v-faq" className="v-head__title">
               Let buyers see it at home.
             </h2>
@@ -255,7 +235,7 @@ export default function StoneVisionPage() {
             ))}
           </div>
         </section>
-        <Contact />
+        <Contact here="/stonevision" />
       </main>
 
       <footer className="v-foot x-label">
@@ -269,7 +249,8 @@ export default function StoneVisionPage() {
           </span>
           <span className="sr-only">ShilaTeq</span>
         </span>
-        <span>rooms: Unsplash · stones: sample slabs · pictures made by StoneVision</span>
+        <span>rooms: Unsplash · sample slabs</span>
+        <LegalLinks />
         <span>© 2026 ShilaTeq</span>
       </footer>
     </div>

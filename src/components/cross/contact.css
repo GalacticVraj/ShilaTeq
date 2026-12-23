@@ -6,8 +6,58 @@
   background: var(--color-obsidian);
   color: var(--color-bone);
 }
-.x-contact__kicker {
-  color: var(--color-lichen);
+/* the other pages (PageLinks.tsx) */
+.x-pages {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: clamp(2rem, 6svh, 4rem);
+}
+.x-pages__a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.4rem;
+  border-radius: 14px;
+  background: var(--color-bone);
+  color: var(--color-obsidian);
+  font-size: 1.4rem;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+.x-pages__a b {
+  display: block;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  line-height: 1.15;
+}
+.x-pages__a small {
+  font-size: 0.9375rem;
+  color: var(--color-slate);
+}
+.x-pages__a:hover {
+  background: var(--color-signal);
+  transform: translateY(-2px);
+}
+.x-pages__a:hover small {
+  color: inherit;
+}
+.x-pages__a:focus-visible {
+  outline: 2px solid var(--color-acid);
+  outline-offset: 3px;
+}
+@media (min-width: 48rem) {
+  .x-pages {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .x-pages__a,
+  .x-pages__a:hover {
+    transition: none;
+    transform: none;
+  }
 }
 .x-contact__title {
   font-family: var(--font-display);

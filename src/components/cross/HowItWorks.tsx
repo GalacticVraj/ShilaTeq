@@ -124,7 +124,7 @@ const STEPS = [
     n: "01",
     art: <Arrive />,
     title: "A block arrives",
-    text: "Scan it in and it gets a QR tag. It is in your stock, with its cost, the moment it lands.",
+    text: "It gets a QR tag and joins your stock.",
     href: "/stonex-erp",
     cta: "StoneX ERP",
   },
@@ -132,7 +132,7 @@ const STEPS = [
     n: "02",
     art: <Cut />,
     title: "It is cut into slabs",
-    text: "Every slab gets its own tag and size. Your stock and its value update on their own.",
+    text: "Each slab gets its own tag and size.",
     href: "/stonex-erp",
     cta: "StoneX ERP",
   },
@@ -140,7 +140,7 @@ const STEPS = [
     n: "03",
     art: <Sell />,
     title: "Shown, sold, delivered",
-    text: "Buyers see the slab on their own floor and order from your showroom link. The truck leaves with a gate pass.",
+    text: "Buyers see it on their floor, then it goes out the gate.",
     href: "/stonevision",
     cta: "StoneVision",
   },
@@ -150,9 +150,8 @@ export function HowItWorks() {
   return (
     <section className="x-how" aria-labelledby="x-how-title">
       <div className="x-how__head">
-        <p className="x-label x-how__kicker">How it works</p>
         <h2 id="x-how-title" className="x-how__title">
-          From block to buyer&apos;s floor, in three steps.
+          Block to buyer&apos;s floor, in three steps.
         </h2>
       </div>
       {/* The three steps as one drawn shot (stonex-demo-video, src/Yard.tsx); the steps below say it. */}

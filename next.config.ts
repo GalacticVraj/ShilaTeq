@@ -2,22 +2,20 @@ import type { NextConfig } from "next";
 
 /**
  * Production security headers (M7) and a Content-Security-Policy (SEC-06).
- * Everything loads from this origin except PostHog (only after consent) and
- * Vercel's analytics endpoint.
+ * Everything loads from this origin.
  * ponytail: script-src keeps 'unsafe-inline' because Next's per-page inline bootstrap
  * scripts and the JSON-LD blocks have no stable hash; a nonce needs a proxy and makes
  * every page dynamic. Switch to nonces if the site ever renders user-supplied content.
  */
-const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://eu.i.posthog.com";
 const csp = [
   "default-src 'self'",
   // 'wasm-unsafe-eval': StoneVision's floor model runs in WebAssembly (it allows compiling Wasm only, not JS eval)
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://*.posthog.com`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "font-src 'self' data:",
-  `connect-src 'self' ${posthogHost} https://*.posthog.com https://vitals.vercel-insights.com`,
+  "connect-src 'self'",
   "worker-src 'self' blob:",
   "frame-src 'none'",
   "frame-ancestors 'self'",
@@ -50,15 +48,29 @@ const nextConfig: NextConfig = {
   // can't start a worker from it (the engine's turbopack-worker bootstrap has the same name in every build).
   // Change it again only if a header that a worker script needs changes.
   outputHashSalt: "coep-1",
-  // Two root layouts ((site) legacy, (kerf) redesign) need a global 404.
   experimental: { globalNotFound: true },
   // The ERP app links to /privacy, /terms and /refund (VITE_LEGAL_BASE_URL).
   async redirects() {
-    return ["privacy", "terms", "refund"].map((slug) => ({
-      source: `/${slug}`,
-      destination: `/legal/${slug}`,
-      permanent: false,
-    }));
+    const go = (source: string, destination: string) => ({ source, destination, permanent: false });
+    return [
+      ...["privacy", "terms", "refund"].map((slug) => go(`/${slug}`, `/legal/${slug}`)),
+      // The pages the site had until December 2026: old links and search results land on the page
+      // that took over.
+      go("/legal/:slug(cookies|disclaimer)", "/legal/privacy"),
+      go("/legal", "/legal/privacy"),
+      go("/security", "/legal/privacy"),
+      go("/product/showroom", "/showroom"),
+      go("/showroom-powered-by", "/showroom"),
+      go("/product", "/stonex-erp"),
+      // by name: public/product holds the screens' pictures
+      go("/product/:slug(inventory-qr|sales-gst|worker-app)", "/stonex-erp"),
+      go("/docs/:path*", "/stonex-erp"),
+      go("/why/:path*", "/stonex-erp"),
+      go("/contact", "/#contact"),
+      ...["demo", "pricing", "about", "faq", "resources", "guides", "industries", "b", "kerf"].map(
+        (old) => go(`/${old}/:path*`, "/"),
+      ),
+    ];
   },
   async headers() {
     return [
@@ -71,7 +83,7 @@ const nextConfig: NextConfig = {
       },
       // StoneVision's page only: cross-origin isolated, so the floor model runs on 4 Wasm threads
       // (samOrt.js checks self.crossOriginIsolated). Safe here because the page loads nothing from
-      // another origin (the CSP above: no frames, images or fonts from elsewhere, no analytics on (cross)).
+      // another origin (the CSP above: no frames, images or fonts from elsewhere).
       // 'require-corp', not 'credentialless': Safari supports only require-corp.
       {
         source: "/stonevision",

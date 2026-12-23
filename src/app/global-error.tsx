@@ -21,21 +21,21 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#fbf8f2",
-          color: "#262016",
-          fontFamily: "Georgia, 'Times New Roman', serif",
+          background: "#f3f6f2",
+          color: "#111715",
+          fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif",
           padding: "2rem",
         }}
       >
         <main style={{ maxWidth: "32rem" }}>
-          <h1 style={{ fontSize: "2rem", fontWeight: 500, margin: "0 0 1rem" }}>
+          <h1 style={{ fontSize: "2rem", fontWeight: 700, margin: "0 0 1rem" }}>
             Something went wrong.
           </h1>
           <p
             style={{
               fontSize: "1.0625rem",
               lineHeight: 1.6,
-              color: "#4e4436",
+              color: "#4c5a53",
               margin: "0 0 1.5rem",
             }}
           >
@@ -47,10 +47,10 @@ export default function GlobalError({
             style={{
               minHeight: "3rem",
               padding: "0.75rem 1.5rem",
-              borderRadius: "6px",
+              borderRadius: "999px",
               border: "none",
-              background: "#262016",
-              color: "#fffefa",
+              background: "#ff5238",
+              color: "#111715",
               fontSize: "1.0625rem",
               fontWeight: 700,
               cursor: "pointer",
@@ -64,7 +64,7 @@ export default function GlobalError({
                 marginTop: "2rem",
                 fontFamily: "monospace",
                 fontSize: "0.85rem",
-                color: "#716653",
+                color: "#4c5a53",
               }}
             >
               Reference: {error.digest}
