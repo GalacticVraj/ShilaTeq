@@ -5,6 +5,7 @@ import { Contact, waLink } from "@/components/cross/Contact";
 import { FilmLoop } from "@/components/cross/FilmLoop";
 import { FilmScenes } from "@/components/cross/FilmScenes";
 import { HowItWorks } from "@/components/cross/HowItWorks";
+import { LaunchFilm } from "@/components/cross/LaunchFilm";
 import { ChapterRail } from "@/components/cross/ChapterRail";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import "./chapters.css";
@@ -20,6 +21,7 @@ import "./intro.css";
  *                    stretches tightened. On scroll the stone gives way to black,
  *                    the film shrinks to a strip, closes to the red cut, and the
  *                    cut opens on the name.
+ *   Launch film      the name's red dot grows over the screen and becomes the film.
  *   StoneX (bone)    a camera over the real inventory screenshot, with a spotlight
  *                    and markers on the actual interface (measured in pixels).
  *   StoneVision      (deep green) a real slab and its book-matched twin lie down
@@ -451,10 +453,13 @@ export default function ChaptersPrototype() {
           </div>
         </section>
 
-        {/* ---------- StoneX: a camera over the real screen ---------- */}
+        {/* ---------- The launch film: the red dot, grown to the whole screen, becomes it ---------- */}
+        <LaunchFilm />
+
         {/* ---------- How it works: the three drawn steps ---------- */}
         <HowItWorks />
 
+        {/* ---------- StoneX: a camera over the real screen ---------- */}
         <section id="stonex" className="c-x on-light" aria-labelledby="c-x-title">
           <div className="c-x__open">
             <p className="x-label c-x__kicker">Chapter 01 · the yard</p>

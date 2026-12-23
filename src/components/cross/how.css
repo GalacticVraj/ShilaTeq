@@ -6,7 +6,7 @@
   color: var(--color-obsidian);
 }
 .x-how__head {
-  max-width: 46rem;
+  max-width: 68rem;
 }
 .x-how__kicker {
   color: #b8432a; /* the signal red, deep enough for small text on bone (5:1) */
@@ -16,8 +16,8 @@
   font-family: var(--font-display);
   font-stretch: 112%;
   font-weight: 700;
-  font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3.4rem);
-  line-height: 1.02;
+  font-size: clamp(2.2rem, 1.1rem + 4vw, 5rem);
+  line-height: 0.98;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -76,6 +76,16 @@
   margin-bottom: 0.9rem;
   border-radius: 14px;
   background: #f6efe2;
+}
+/* The launch film's colours, one a step (the film plays just above). */
+.x-how__card:nth-child(1) .x-how__art {
+  background: var(--color-acid);
+}
+.x-how__card:nth-child(2) .x-how__art {
+  background: #ff9fd6;
+}
+.x-how__card:nth-child(3) .x-how__art {
+  background: #8c8dff;
 }
 .x-how__n {
   font-family: var(--font-mono);
