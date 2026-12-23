@@ -1,11 +1,9 @@
-const PAGES = [
-  { href: "/", label: "Home", line: "The whole story" },
-  { href: "/stonex-erp", label: "StoneX ERP", line: "Run the yard" },
-  { href: "/stonevision", label: "StoneVision", line: "Your slab on their floor" },
-  { href: "/showroom", label: "Showroom", line: "Your stock online" },
-];
+import { PRODUCTS } from "./products";
 
-/** Big buttons to the site's other pages, at the end of every page (Contact.tsx). */
+const PAGES = [{ href: "/", label: "Home", line: "All three products" }, ...PRODUCTS];
+
+/** Big buttons to the site's other pages, at the end of every page but the home page, which has
+ *  a section and a button for each (Contact.tsx). */
 export function PageLinks({ here }: { here?: string }) {
   return (
     <nav aria-label="Other pages" className="x-pages">

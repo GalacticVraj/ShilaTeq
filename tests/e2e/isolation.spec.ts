@@ -16,6 +16,9 @@ test("/stonevision is cross-origin isolated and its floor model runs on threads"
   const res = await page.goto("/stonevision");
   expect(res?.headers()["cross-origin-embedder-policy"]).toBe("require-corp");
   expect(await page.evaluate(() => self.crossOriginIsolated)).toBe(true);
+  // nothing heavy until the demo is wanted; its first touch starts the engine
+  expect(workers).toEqual([]);
+  await page.locator("#try").getByRole("button", { name: "Open hall" }).click();
   await threads;
   // A returning visitor's browser keeps, for a year and without COEP, the worker scripts the site served
   // before this page was isolated, and an isolated page can't start a worker from them: the page must use

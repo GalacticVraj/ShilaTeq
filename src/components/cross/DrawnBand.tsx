@@ -20,7 +20,7 @@ export function DrawnBand({
   return (
     <section className="x-band" aria-labelledby={id}>
       <div className="x-how__film" style={{ backgroundImage: `url(/film/${film}.jpg)` }}>
-        <FilmLoop src={`/film/${film}.mp4`} />
+        <FilmLoop src={`/film/${film}`} />
       </div>
       <div className="x-band__copy">
         <h2 id={id} className="x-how__title x-band__title">

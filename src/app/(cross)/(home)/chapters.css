@@ -43,13 +43,6 @@
   );
   --col: min(100cqw - 2 * var(--g), var(--film-w));
   --t: calc(var(--col) / 14.75);
-  --lap: 0px; /* nothing overlaps the film */
-  /* The name still opens centred on the screen. The film sits --shift below the
-     centre, so the top rule travels that much further and the bottom one less. */
-  --shift: calc((var(--pt) - var(--pb) + 0.95 * var(--t) + 3.775rem) / 2);
-  --open-h: min(31svh, 21rem); /* half the height of the opened cut */
-  --open-up: calc(var(--open-h) + var(--shift));
-  --open-down: calc(var(--open-h) - var(--shift));
   display: grid;
   grid-template-columns:
     [full-start] minmax(0, 1fr)
@@ -183,6 +176,7 @@
   gap: 1.75rem;
 }
 .c-hero__cta {
+  white-space: nowrap;
   min-height: 3.25rem;
   padding-inline: 1.6rem;
   font-size: 1.0625rem;
@@ -263,14 +257,6 @@
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
-.c-film__flash {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: var(--color-signal);
-  opacity: 0;
-  pointer-events: none;
-}
 /* In the film's corner, over its plain ground in most scenes. */
 .c-page .f-film__toggle {
   left: auto;
@@ -286,86 +272,13 @@
   background: rgb(9 12 11 / 0.92);
 }
 
-/* The name, on black granite between two red rules. */
-.c-name {
-  grid-row: 5;
-  grid-column: full;
-  position: relative;
-  height: min(84svh, 56rem);
-  margin-top: clamp(4rem, 12svh, 8rem);
-}
-.c-name__win {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: clamp(0.9rem, 2.4svh, 1.6rem);
-  padding-inline: var(--g);
-  text-align: center;
-  background: var(--ink);
-}
-.c-name__stone {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  filter: brightness(0.62) contrast(1.08);
-}
-.c-name__win::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(70% 80% at 50% 50%, transparent, rgb(9 12 11 / 0.7));
-}
-.c-name__win > p {
-  position: relative;
-  z-index: 1;
-}
-.c-page .c-name__mark {
-  font-size: clamp(4.5rem, 21vw, 24rem);
-  line-height: 0.88;
-  letter-spacing: -0.055em;
-  color: var(--color-bone);
-}
-.c-name__line {
-  font-stretch: 112%;
-  font-size: clamp(1.35rem, 3.2vw, 3.2rem);
-  line-height: 1;
-  color: var(--color-acid);
-}
-.c-name__products {
-  color: rgb(243 246 242 / 0.82);
-}
-.c-name__rule {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  height: 2px;
-  background: var(--color-signal);
-}
-.c-name__rule--a {
-  top: 0;
-}
-.c-name__rule--b {
-  bottom: 0;
-}
-
 /* Below the wide layout: the headline breaks into lines, the film runs edge to
-   edge under it, then come its caption, the products line and the call. --shift
-   is measured the same way: above the film, the headline and its gap; below it,
-   the caption, the products line and the call (9.119rem). */
+   edge under it, then come its caption, the products line and the call. */
 @media (width < 64rem) {
   .c-hero {
     --film-w: 100cqw;
     --col: calc(100cqw - 2 * var(--g));
     --t: min(var(--col) / 11.2, 9svh); /* "intelligently managed." on one line */
-    --shift: calc((var(--pt) - var(--pb) + 1.9 * var(--t) + 1.25rem - 9.119rem) / 2);
-    --open-h: 26svh;
     grid-template-columns:
       [full-start] var(--g)
       [main-start] minmax(0, 1fr)
@@ -389,19 +302,11 @@
   .c-hero__pitch {
     font-size: 1.125rem;
   }
-  .c-name {
-    grid-row: 7;
-  }
 }
 @media (width < 40rem) {
   .c-hero {
     --pt: 4.5rem;
     --t: min(var(--col) / 5.85, 8svh); /* "intelligently" fills a line */
-    /* Three lines of headline; below the film, 10.469rem. */
-    --shift: calc((var(--pt) - var(--pb) + 2.85 * var(--t) + 1.25rem - 10.469rem) / 2);
-    /* The name opens across 20–84% of the screen, as it always has on phones. */
-    --open-up: calc(30svh + var(--shift));
-    --open-down: calc(34svh - var(--shift));
   }
   .c-hero__smart > span {
     display: block;
@@ -448,194 +353,40 @@
   background: var(--color-bone);
 }
 .c-x__open {
-  position: relative;
-  min-height: 100svh;
   display: grid;
-  align-content: center;
   gap: 1.25rem;
-  padding: 6rem var(--g);
-}
-/* The red cut the chapter opens from (visible only while it opens). */
-.c-x__open::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 2px;
-  margin-top: -1px;
-  background: var(--color-signal);
-  opacity: 0;
+  padding: clamp(3rem, 9svh, 6rem) var(--g) 2rem;
 }
 .c-x__title {
-  font-size: clamp(3.4rem, 14.5vw, 17rem);
+  font-size: clamp(3.4rem, 10.4vw, 13rem);
   line-height: 0.85;
 }
 /* Signal, a shade deeper: 3.4:1 on bone (large text). */
 .c-x__title span {
   color: #f4462b;
 }
-@media (min-width: 40rem) {
-  /* ERP pushed to the far edge: the title spans the whole page. */
-  .c-x__title span {
-    display: block;
-    text-align: right;
-  }
-}
 .c-x__sub {
-  max-width: 18ch;
   font-family: var(--font-display);
   font-stretch: 112%;
   font-weight: 700;
   font-size: clamp(1.3rem, 2.8vw, 2.5rem);
   line-height: 1.08;
 }
-.c-cam {
-  display: none;
+.c-x__shot {
+  display: block;
+  padding: 0 var(--g) clamp(3rem, 9svh, 6rem);
 }
-.c-shots {
-  display: grid;
-  gap: clamp(3rem, 8vw, 6rem);
-  padding: 0 var(--g) 3rem;
-}
-.c-shot {
-  display: grid;
-  gap: 1rem;
-  margin: 0;
-}
-.c-frame {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 2880 / 1716;
+.c-x__shot img {
+  background: #f4f1ec; /* the screen's own paper until it arrives */
+  display: block;
+  width: 100%;
+  max-width: 76rem;
+  height: auto;
+  margin-inline: auto;
   border-radius: 14px;
-  background: #f4f1ec;
   box-shadow:
     0 0 0 1px rgb(17 23 21 / 0.08),
     0 3rem 6rem -2.5rem rgb(17 23 21 / 0.5);
-}
-.c-layer {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 100%;
-  aspect-ratio: 2880 / 1716;
-  translate: 0 -50%;
-  transform-origin: 50% 50%;
-}
-.c-layer__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-}
-.c-shot--1 .c-layer {
-  transform: translate(var(--tx1), var(--ty1)) scale(var(--s1));
-}
-.c-shot--2 .c-layer {
-  transform: translate(var(--tx2), var(--ty2)) scale(var(--s2));
-}
-.c-shot--3 .c-layer {
-  transform: translate(var(--tx3), var(--ty3)) scale(var(--s3));
-}
-.c-shot--4 .c-layer {
-  transform: translate(var(--tx4), var(--ty4)) scale(var(--s4));
-}
-.c-shot--5 .c-layer {
-  transform: translate(var(--tx5), var(--ty5)) scale(var(--s5));
-}
-.c-cap {
-  display: flex;
-  align-items: baseline;
-  gap: 0.9rem;
-  font-family: var(--font-display);
-  font-stretch: 112%;
-  font-weight: 700;
-  font-size: clamp(1.1rem, 2vw, 1.6rem);
-  line-height: 1.1;
-}
-.c-cap .x-label {
-  color: var(--color-slate);
-}
-@media (width < 40rem) {
-  .c-frame {
-    aspect-ratio: 4 / 5;
-    margin-inline: calc(-1 * var(--g));
-    border-radius: 0;
-  }
-}
-
-/* Spotlight: the screen dims around the stop's elements. */
-.c-spot {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-@media (width < 40rem) {
-  .c-spot__wide {
-    display: none;
-  }
-}
-
-/* Markers: an outline just outside the real element and an acid label. Drawn
-   inside the scaled screenshot, so every size is divided by its scale (--k). */
-.c-mark {
-  --k: 1;
-  position: absolute;
-  border-radius: calc(4px / var(--k));
-  outline: calc(2px / var(--k)) solid var(--color-signal);
-  outline-offset: calc(4px / var(--k));
-  pointer-events: none;
-}
-.c-mark--1 {
-  --k: var(--s1);
-}
-.c-mark--2 {
-  --k: var(--s2);
-}
-.c-mark--3 {
-  --k: var(--s3);
-}
-.c-mark--4 {
-  --k: var(--s4);
-}
-.c-mark--5 {
-  --k: var(--s5);
-}
-.c-mark__label {
-  position: absolute;
-  left: calc(-6px / var(--k));
-  white-space: nowrap;
-  padding: calc(6px / var(--k)) calc(8px / var(--k));
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: calc(12.5px / var(--k)); /* 12.5 px as drawn, at any zoom */
-  line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: var(--color-acid);
-  color: var(--color-obsidian);
-}
-.c-mark[data-side="top"] > .c-mark__label {
-  bottom: calc(100% + 11px / var(--k));
-}
-.c-mark[data-side="bottom"] > .c-mark__label {
-  top: calc(100% + 11px / var(--k));
-}
-.c-mark[data-side="right"] > .c-mark__label {
-  top: calc(-6px / var(--k));
-  left: calc(100% + 12px / var(--k));
-}
-.c-mark[data-end] > .c-mark__label {
-  left: auto;
-  right: calc(-6px / var(--k));
-}
-@media (width < 40rem) {
-  .c-mark--wide {
-    display: none;
-  }
 }
 
 /* ---------- StoneVision: the slab and its twin lie down ---------- */
@@ -963,18 +714,7 @@
 }
 
 /* ---------- Phones and small tablets: simple, no empty screens ---------- */
-.c-x__list {
-  display: none;
-}
 @media (width < 56rem) {
-  .c-name {
-    height: 26rem;
-    margin-top: 3rem;
-  }
-  .c-x__open {
-    min-height: 0;
-    padding: 4.5rem var(--g) 2rem;
-  }
   /* The floor gets its own room under the words (it lies about 20rem deep). */
   .c-v__stage {
     min-height: 0;
@@ -990,46 +730,6 @@
   }
 }
 @media (width < 40rem) {
-  /* StoneX: the whole screen once (no crops), its labels as red chips under it. */
-  .c-shot:not(.c-shot--1),
-  .c-shot figcaption,
-  .c-shot .c-spot,
-  .c-shot .c-mark {
-    display: none;
-  }
-  .c-shots {
-    padding-bottom: 1.25rem;
-  }
-  .c-shot--1 .c-frame {
-    aspect-ratio: 2880 / 1716;
-    margin-inline: 0;
-    border-radius: 10px;
-  }
-  .c-shot--1 .c-layer {
-    transform: none;
-  }
-  .c-x__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0 var(--g) 1.5rem;
-    list-style: none;
-  }
-  .c-x__list li {
-    padding: 0.4rem 0.6rem;
-    border: 2px solid var(--color-signal);
-    border-radius: 6px;
-    background: var(--color-acid);
-    font-family: var(--font-mono);
-    font-weight: 600;
-    font-size: 0.75rem;
-    line-height: 1;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .c-x__list li:nth-child(n + 6) {
-    display: none;
-  }
   /* Three stones are enough to say it. */
   .c-slab:nth-child(n + 4) {
     display: none;
@@ -1093,239 +793,16 @@
     animation: c-draw 300ms var(--ease-cut) both;
   }
   @supports (animation-timeline: view()) {
-    /* No 1100 ms wait for the products line and the caption (the scroll exit,
-       the first animation, is untouched). */
-    .c-open .c-hero__actions,
-    .c-open .c-scenes {
-      animation-delay: 0s, 0s;
-    }
-    /* As you scroll, the stone and its paper give way to black before the film
-       becomes the strip, so the transition still plays on black. */
-    .c-hero {
-      background: #ebe9e2;
-      animation: c-paper-out linear both;
-      animation-timeline: --open;
-      animation-range: contain 0% contain 18%;
-    }
-    .c-hero__ground {
-      animation: c-ground-out linear both;
-      animation-timeline: --open;
-      animation-range: contain 0% contain 18%;
-    }
-    /* The film's marble goes with it, so the strip is the plain ivory film it
-       always was. */
-    .c-film__stone {
-      animation: c-off linear both;
-      animation-timeline: --open;
-      animation-range: contain 0% contain 18%;
-    }
-  }
-
-  @supports (animation-timeline: view()) {
-    /* Opening: the plate shrinks to a strip, the strip closes to the red cut,
-       the cut widens and opens on the name. One stage, held while you scroll. */
-    .c-open {
-      height: 280svh; /* was 400svh: the same film and cut, a shorter scroll */
-      view-timeline: --open block;
-    }
-    .c-open__stage {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      overflow: hidden;
-    }
-    .c-hero {
-      height: 100svh;
-      min-height: 0;
-    }
-    .c-hero__kicker,
-    .c-scenes,
-    .c-hero__actions {
-      animation:
-        c-lift linear both,
-        c-fade 700ms var(--ease-settle) 1100ms backwards;
-      animation-timeline: --open, auto;
-      animation-range:
-        contain 0% contain 14%,
-        normal;
-    }
-    /* Fades in place, so its cut stays on the film's edge. */
-    .c-hero__title {
-      animation: c-fade-out linear both;
-      animation-timeline: --open;
-      animation-range: contain 0% contain 16%;
-    }
-    .c-hero__film {
-      animation: c-strip linear both;
-      animation-timeline: --open;
-      animation-range: contain 0% contain 50%;
-    }
-    .c-film__flash {
-      animation: c-flash linear both;
-      animation-timeline: --open;
-      animation-range: contain 28% contain 48%;
-    }
-    /* The name sits on the film's own centre line, so the cut carries over. */
-    .c-name {
-      grid-row: 3;
-      grid-column: full;
-      z-index: 4;
-      height: auto;
-      margin: calc(-1 * var(--lap)) 0 0;
-      pointer-events: none;
-    }
-    .c-name__win {
-      inset: auto 0;
-      top: calc(50% - var(--open-up));
-      height: calc(var(--open-up) + var(--open-down));
-      animation: c-open-win linear both;
-      animation-timeline: --open;
-      animation-range: contain 56% contain 76%;
-    }
-    .c-name__rule {
-      top: 50%;
-      bottom: auto;
-      margin-top: -1px;
-      animation: c-rule-a linear both;
-      animation-timeline: --open;
-      animation-range: contain 47% contain 76%;
-    }
-    .c-name__rule--b {
-      animation-name: c-rule-b;
-    }
-    .c-name__mark {
-      animation: c-name-in linear both;
-      animation-timeline: --open;
-      animation-range: contain 56% contain 84%;
-    }
-    .c-name__line,
-    .c-name__products {
-      animation: c-in linear both;
-      animation-timeline: --open;
-      animation-range: contain 76% contain 90%;
-    }
-
-    /* Each chapter opens from the red cut. */
-    .c-x__open {
-      view-timeline: --xo block;
-    }
-    .c-x__open,
-    .c-end {
-      animation: c-cut linear both;
-      animation-timeline: view();
-      animation-range: entry 25% entry 100%;
-    }
-    .c-x__open::before {
-      animation: c-seam-out linear both;
-      animation-timeline: --xo;
-      animation-range: entry 25% entry 100%;
-    }
-
-    /* StoneX: a camera over the real screen, one view per stop. Between stops it
-       eases back a little and in again; the spotlight and markers arrive as it lands. */
-    .c-shots {
-      display: none;
-    }
-    .c-cam {
-      display: block;
-      height: calc(100svh + 6 * 52svh); /* was 72svh a stop */
-      view-timeline: --cam block;
-    }
-    .c-cam__stage {
-      --cam-w: min(100%, (100svh - 10rem) * 1.678);
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      display: grid;
-      grid-template-rows: minmax(0, 1fr) auto;
-      align-items: center;
-      justify-items: center;
-      gap: 1.25rem;
-      padding: clamp(1rem, 3svh, 2rem) var(--g) clamp(1.25rem, 4svh, 2.5rem);
-    }
-    .c-cam .c-frame {
-      width: var(--cam-w);
-    }
-    .c-cam__bar {
-      width: var(--cam-w);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(7rem, 28%);
-      align-items: center;
-      gap: 0.9rem 2rem;
-    }
-    .c-cam__caps {
-      position: relative;
-      height: 2.4rem;
-      list-style: none;
-    }
-    .c-cam__caps .c-cap {
-      position: absolute;
-      inset: 0;
-      animation: c-cap linear both;
-      animation-timeline: --cam;
-    }
-    .c-cam__caps .c-cap--0 {
-      animation-name: c-cap-first;
-    }
-    .c-cam__caps .c-cap:last-child {
-      animation-name: c-cap-hold;
-    }
-    .c-cam__rail {
-      position: relative;
-      height: 2px;
-      background: rgb(17 23 21 / 0.15);
-    }
-    .c-cam__fill {
-      position: absolute;
-      inset: 0;
-      background: var(--color-signal);
-      transform-origin: 0 50%;
-      animation: c-fill linear both;
-      animation-timeline: --cam;
-      animation-range: contain 0% contain 100%;
-    }
-    .c-cam__tick {
-      position: absolute;
-      top: 50%;
-      width: 7px;
-      height: 7px;
-      margin: -3.5px 0 0 -3.5px;
-      border-radius: 50%;
-      background: var(--color-obsidian);
-    }
-    .c-cam__layer {
-      animation: c-cam linear both;
-      animation-timeline: --cam;
-      animation-range: contain 0% contain 100%;
-    }
-    .c-cam .c-spot {
-      animation: c-on linear both;
-      animation-timeline: --cam;
-    }
-    .c-cam .c-mark {
-      animation: c-mark-in linear both;
-      animation-timeline: --cam;
-    }
-    .c-cam .c-spot--5 {
-      animation-name: c-on-hold;
-    }
-    .c-cam .c-mark--5 {
-      animation-name: c-mark-hold;
-    }
-
-    /* StoneVision: the stage opens, the slab lies down as its twin opens beside
+    /* StoneVision: the slab lies down as its twin opens beside
        it like a book, the light crosses the floor. */
     .c-v {
-      height: 210svh; /* was 280svh */
+      height: 170svh; /* was 210svh */
       view-timeline: --v block;
     }
     .c-v__stage {
       position: sticky;
       top: 0;
       height: 100svh;
-      animation: c-cut linear both;
-      animation-timeline: --v;
-      animation-range: entry 25% entry 100%;
     }
     .c-v__floor {
       animation: c-lay linear both;
@@ -1353,37 +830,11 @@
       animation-timeline: --v;
       animation-range: contain 40% contain 80%;
     }
-    .c-v__copy {
-      animation: c-in linear both;
-      animation-timeline: --v;
-      animation-range: contain 58% contain 78%;
-    }
-
     /* Showroom: the camera trucks slowly along the installation. */
     .c-s__rack {
       animation: c-truck linear both;
       animation-timeline: view();
       animation-range: cover 0% cover 100%;
-    }
-
-    @media (width < 40rem) {
-      .c-open {
-        height: 260svh; /* was 340svh */
-      }
-      .c-cam__stage {
-        --cam-w: 100%;
-        padding-inline: 0;
-      }
-      .c-cam .c-frame {
-        margin-inline: 0;
-      }
-      .c-cam__bar {
-        width: calc(100% - 2 * var(--g));
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .c-s__rack {
-        animation-name: c-truck-phone;
-      }
     }
   }
 }
@@ -1394,297 +845,12 @@
     translate: 0 0.75rem;
   }
 }
-@keyframes c-off {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes c-paper-out {
-  to {
-    background-color: transparent;
-  }
-}
-/* The hero's stone gives way to black, then is out of the way altogether. */
-@keyframes c-ground-out {
-  99% {
-    visibility: visible;
-  }
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
 @keyframes c-draw {
   from {
     transform: scaleX(0);
   }
   to {
     transform: scaleX(1);
-  }
-}
-@keyframes c-lift {
-  to {
-    opacity: 0;
-    translate: 0 -3rem;
-  }
-}
-@keyframes c-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes c-strip {
-  0% {
-    scale: 1;
-    clip-path: inset(0);
-    opacity: 1;
-  }
-  56%,
-  76% {
-    scale: 0.5;
-    clip-path: inset(32% 0);
-  }
-  96% {
-    scale: 0.5;
-    clip-path: inset(calc(50% - 1px) 0);
-    opacity: 1;
-  }
-  100% {
-    scale: 0.5;
-    clip-path: inset(calc(50% - 1px) 0);
-    opacity: 0;
-  }
-}
-@keyframes c-flash {
-  0%,
-  55% {
-    opacity: 0;
-  }
-  95%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes c-rule-a {
-  0% {
-    opacity: 0;
-    scale: 0.5 1;
-    translate: 0 0;
-  }
-  6% {
-    opacity: 1;
-  }
-  31% {
-    scale: 1 1;
-    translate: 0 0;
-  }
-  100% {
-    opacity: 1;
-    scale: 1 1;
-    translate: 0 calc(-1 * var(--open-up));
-  }
-}
-@keyframes c-rule-b {
-  0% {
-    opacity: 0;
-    scale: 0.5 1;
-    translate: 0 0;
-  }
-  6% {
-    opacity: 1;
-  }
-  31% {
-    scale: 1 1;
-    translate: 0 0;
-  }
-  100% {
-    opacity: 1;
-    scale: 1 1;
-    translate: 0 var(--open-down);
-  }
-}
-@keyframes c-open-win {
-  from {
-    clip-path: inset(var(--open-up) 0 var(--open-down) 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@keyframes c-name-in {
-  0% {
-    opacity: 0;
-    scale: 1.16;
-  }
-  55% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    scale: 1;
-  }
-}
-@keyframes c-in {
-  from {
-    opacity: 0;
-    translate: 0 1.25rem;
-  }
-}
-@keyframes c-cut {
-  from {
-    clip-path: inset(49.6% 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@keyframes c-seam-out {
-  0%,
-  55% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-/* Stops hold for 10% of the scroll; between them the camera eases back a little
-   (half-way) and in again, with matched speeds through the turn. */
-@keyframes c-cam {
-  0%,
-  10% {
-    transform: none;
-    animation-timing-function: var(--ease-move);
-  }
-  18%,
-  28% {
-    transform: translate(var(--tx1), var(--ty1)) scale(var(--s1));
-    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.5);
-  }
-  32% {
-    transform: translate(var(--txm2), var(--tym2)) scale(var(--sm2));
-    animation-timing-function: cubic-bezier(0.25, 0.5, 0.5, 1);
-  }
-  36%,
-  46% {
-    transform: translate(var(--tx2), var(--ty2)) scale(var(--s2));
-    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.5);
-  }
-  50% {
-    transform: translate(var(--txm3), var(--tym3)) scale(var(--sm3));
-    animation-timing-function: cubic-bezier(0.25, 0.5, 0.5, 1);
-  }
-  54%,
-  64% {
-    transform: translate(var(--tx3), var(--ty3)) scale(var(--s3));
-    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.5);
-  }
-  68% {
-    transform: translate(var(--txm4), var(--tym4)) scale(var(--sm4));
-    animation-timing-function: cubic-bezier(0.25, 0.5, 0.5, 1);
-  }
-  72%,
-  82% {
-    transform: translate(var(--tx4), var(--ty4)) scale(var(--s4));
-    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.5);
-  }
-  86% {
-    transform: translate(var(--txm5), var(--tym5)) scale(var(--sm5));
-    animation-timing-function: cubic-bezier(0.25, 0.5, 0.5, 1);
-  }
-  90%,
-  100% {
-    transform: translate(var(--tx5), var(--ty5)) scale(var(--s5));
-  }
-}
-@keyframes c-on {
-  0% {
-    opacity: 0;
-  }
-  16%,
-  84% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes c-on-hold {
-  0% {
-    opacity: 0;
-  }
-  16%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes c-mark-in {
-  0% {
-    opacity: 0;
-    scale: 0.94;
-  }
-  16%,
-  84% {
-    opacity: 1;
-    scale: 1;
-  }
-  100% {
-    opacity: 0;
-    scale: 1;
-  }
-}
-@keyframes c-mark-hold {
-  0% {
-    opacity: 0;
-    scale: 0.94;
-  }
-  16%,
-  100% {
-    opacity: 1;
-    scale: 1;
-  }
-}
-@keyframes c-cap {
-  0% {
-    opacity: 0;
-    translate: 0 0.6rem;
-  }
-  16%,
-  84% {
-    opacity: 1;
-    translate: 0 0;
-  }
-  100% {
-    opacity: 0;
-    translate: 0 -0.6rem;
-  }
-}
-@keyframes c-cap-hold {
-  0% {
-    opacity: 0;
-    translate: 0 0.6rem;
-  }
-  16%,
-  100% {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-@keyframes c-cap-first {
-  0%,
-  70% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    translate: 0 -0.6rem;
-  }
-}
-@keyframes c-fill {
-  from {
-    scale: 0 1;
-  }
-  to {
-    scale: 1 1;
   }
 }
 @keyframes c-lay {
@@ -1741,14 +907,6 @@
     transform: rotateY(20deg) translateX(-6vw);
   }
 }
-@keyframes c-truck-phone {
-  from {
-    transform: rotateY(40deg) translateX(16vw);
-  }
-  to {
-    transform: rotateY(28deg) translateX(-22vw);
-  }
-}
 
 /* A chapter's button to its own page: solid, in the ink of its ground. */
 .c-page .c-more {
@@ -1776,7 +934,4 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-}
-.c-x__more {
-  padding: 1rem var(--g) clamp(3rem, 8svh, 5rem);
 }

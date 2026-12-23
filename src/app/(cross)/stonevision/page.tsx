@@ -81,12 +81,7 @@ export default function StoneVisionPage() {
   return (
     <div className="v-page">
       <SiteHeader
-        home={{ href: "/", label: "ShilaTeq home" }}
-        links={[
-          { href: "/stonex-erp", label: "StoneX ERP" },
-          { href: "/stonevision", label: "StoneVision", current: true },
-          { href: "/showroom", label: "Showroom" },
-        ]}
+        here="/stonevision"
         more={[
           {
             label: "On this page",

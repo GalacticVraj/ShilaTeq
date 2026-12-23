@@ -37,9 +37,21 @@ test("back to top appears after a screen and works", async ({ page }) => {
   await expect(up).toBeHidden();
 });
 
-test("every page ends with buttons to the other pages", async ({ page }) => {
+test("home opens on the three products, each a way to its page", async ({ page }) => {
+  await page.goto("/");
+  const rows = page.locator("#products li a");
+  expect(await rows.evaluateAll((a) => a.map((x) => x.getAttribute("href")))).toEqual([
+    "/stonex-erp",
+    "/stonevision",
+    "/showroom",
+  ]);
+  // the bar stays while you read down
+  await page.locator("#showroom").scrollIntoViewIfNeeded();
+  await expect(page.locator(".x-top")).toBeInViewport();
+});
+
+test("every other page ends with buttons to the other pages", async ({ page }) => {
   for (const [path, count] of [
-    ["/", 3],
     ["/stonex-erp", 3],
     ["/legal/terms", 4],
   ] as const) {

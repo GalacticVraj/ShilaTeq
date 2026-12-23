@@ -71,11 +71,6 @@ type View = { x: number; y: number; w: number; h: number };
 const YARD_VIEW: View = { x: 560, y: 140, w: 1160, h: 860 };
 
 // The site's bar, as on every page; on a phone its menu also lists this page.
-const PRODUCTS = [
-  { href: "/stonex-erp", label: "StoneX ERP", current: true },
-  { href: "/stonevision", label: "StoneVision" },
-  { href: "/showroom", label: "Showroom" },
-];
 const ON_THIS_PAGE = [
   {
     label: "On this page",
@@ -269,12 +264,7 @@ export default function StonexErpPage() {
 
   return (
     <div className="e-page">
-      <SiteHeader
-        home={{ href: "/", label: "ShilaTeq home" }}
-        links={PRODUCTS}
-        more={ON_THIS_PAGE}
-        demo={DEMO}
-      />
+      <SiteHeader here="/stonex-erp" more={ON_THIS_PAGE} demo={DEMO} />
 
       <main id="main">
         {/* ---------- Hero ---------- */}

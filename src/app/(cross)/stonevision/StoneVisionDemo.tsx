@@ -197,20 +197,15 @@ export default function StoneVisionDemo() {
     await ss.loadPhoto(new File([blob], `${r.id}.jpg`, { type: "image/jpeg" }), { floor });
   };
   useEffect(() => {
-    // The floor finder (~27 MB, kept by the browser after the first visit) starts downloading as soon as
-    // the page has loaded, and the demo runs itself on the first room when it comes near the screen: by the
-    // time a visitor reaches it, it is live. Only a browser set to save data waits to be asked.
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-      ?.saveData;
-    let live = true;
-    const warm = () => {
-      if (live && holder.current && !saveData) ensure();
-    };
-    if (document.readyState === "complete") warm();
-    else addEventListener("load", warm, { once: true });
+    // The floor finder is ~27 MB (kept by the browser after the first visit). On a computer the demo runs
+    // itself on the first room as it comes near the screen, so it is live when reached. A phone, or a
+    // browser set to save data, shows the finished picture and fetches nothing until the visitor touches it.
+    const wait =
+      matchMedia("(pointer: coarse)").matches ||
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting || saveData) return;
+        if (!e.isIntersecting || wait) return;
         io.disconnect();
         if (ghostRef.current) openRoom(DEMO_ROOMS[0].id, true);
       },
@@ -218,9 +213,7 @@ export default function StoneVisionDemo() {
     );
     if (stageRef.current) io.observe(stageRef.current);
     return () => {
-      live = false;
       io.disconnect();
-      removeEventListener("load", warm);
       session.current?.dispose();
       session.current = null;
     };
@@ -247,7 +240,11 @@ export default function StoneVisionDemo() {
     setCompare(null);
     showStage();
     const ss = session.current;
-    if (!ss) return;
+    if (!ss) {
+      // the first touch: this stone in the room on show
+      await (await ensure()).setStone(st, loadStoneImage);
+      return openRoom(room, true);
+    }
     if (isLaid(s) && !reduced()) {
       try {
         const snap = URL.createObjectURL(await ss.exportImage({ caption: false }));

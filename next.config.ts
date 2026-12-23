@@ -49,6 +49,9 @@ const nextConfig: NextConfig = {
   // Change it again only if a header that a worker script needs changes.
   outputHashSalt: "coep-1",
   experimental: { globalNotFound: true },
+  // Resized pictures are kept a month, not four hours: on a quiet site they were being made again for
+  // almost every visitor.
+  images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 60 * 60 * 24 * 31 },
   // The ERP app links to /privacy, /terms and /refund (VITE_LEGAL_BASE_URL).
   async redirects() {
     const go = (source: string, destination: string) => ({ source, destination, permanent: false });
@@ -75,6 +78,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Films and pictures: the browser keeps them a week. Give a changed file a new name.
+      ...["film", "stone", "product", "vision-demo", "showroom-demo"].map((dir) => ({
+        source: `/${dir}/:file(.*\\.(?:mp4|jpg|png))`,
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" },
+        ],
+      })),
       // StoneVision's floor finder (~27 MB): every path carries its version, so a browser keeps it for good
       // and a returning visitor's demo is ready at once, with no request at all.
       {

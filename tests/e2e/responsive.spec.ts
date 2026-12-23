@@ -8,7 +8,7 @@ test("mobile menu opens and navigates", async ({ page }, testInfo) => {
   await page.getByRole("button", { name: "Menu" }).click();
   const menu = page.locator(".sm-panel");
   await expect(menu).toBeVisible();
-  await menu.getByRole("link", { name: "Showroom", exact: true }).click();
+  await menu.getByRole("link", { name: /^Showroom/ }).click();
   await expect(page).toHaveURL(/\/showroom$/);
 });
 
@@ -26,7 +26,7 @@ for (const route of ["/", "/stonex-erp", "/stonevision", "/showroom", "/legal/pr
 for (const route of ["/", "/stonex-erp", "/stonevision", "/showroom"]) {
   test(`the drawn film is there and stops when asked: ${route}`, async ({ page }) => {
     await page.goto(route);
-    for (const v of await page.locator(".x-how__film video").all())
+    for (const v of await page.locator("video source").all())
       expect((await page.request.head((await v.getAttribute("src"))!)).status()).toBe(200);
     const film = page.locator(".x-how__film").first();
     await film.scrollIntoViewIfNeeded();

@@ -1,12 +1,9 @@
-/* "How it works" (HowItWorks.tsx): three drawn steps on the bone ground, after the opening. */
+/* The three products (HowItWorks.tsx) on the bone ground, after the opening. */
 .x-how {
   --g: clamp(1rem, 4vw, 3rem);
   padding: clamp(3rem, 8svh, 5rem) var(--g) clamp(2.5rem, 7svh, 4rem);
   background: var(--color-bone);
   color: var(--color-obsidian);
-}
-.x-how__head {
-  max-width: 46rem;
 }
 .x-how__title {
   margin-top: 0.5rem;
@@ -19,30 +16,50 @@
   text-wrap: balance;
 }
 .x-how__list {
-  display: grid;
-  gap: 1rem;
-  margin-top: clamp(1.25rem, 3svh, 2rem);
+  margin-top: 1.25rem;
   list-style: none;
 }
-/* phones: a row to swipe, the next card peeking in, instead of three cards stacked */
-@media (max-width: 51.99rem) {
-  .x-how__list {
-    display: flex;
-    gap: 0.75rem;
-    margin-inline: calc(-1 * var(--g));
-    padding-inline: var(--g);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--g);
-    scrollbar-width: none;
-  }
-  .x-how__list::-webkit-scrollbar {
-    display: none;
-  }
-  .x-how__card {
-    flex: 0 0 82%;
-    scroll-snap-align: start;
-  }
+/* each product: the whole row is the button */
+.x-how__card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid rgb(17 23 21 / 0.14);
+}
+.x-how__card:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}
+.x-how__step {
+  display: block;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+.x-how__text {
+  display: block;
+  margin-top: 0.4rem;
+  color: rgb(17 23 21 / 0.72);
+  line-height: 1.5;
+}
+.x-how__go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--color-obsidian);
+  color: var(--color-bone);
+  transition: background-color 0.2s ease;
+}
+.x-how__card:hover .x-how__go {
+  background: var(--color-signal);
+  color: var(--color-obsidian);
 }
 .x-how__film {
   position: relative;
@@ -67,150 +84,7 @@
     margin-top: 0;
   }
   .x-how__list {
-    gap: 0;
     align-self: start;
-  }
-  .x-how .x-how__card {
-    display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    padding: 1.25rem 0;
-    border-top: 1px solid rgb(17 23 21 / 0.14);
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    transform: none;
-  }
-  .x-how__card > :not(.x-how__art, .x-how__n) {
-    grid-column: 2;
-  }
-  .x-how .x-how__card > :not(.x-how__link) {
-    padding-inline: 0;
-  }
-  .x-how .x-how__art {
-    display: none; /* the film shows it */
-  }
-  .x-how .x-how__n {
-    grid-row: 1;
-    margin-top: 0.5rem;
-  }
-}
-.x-how__card {
-  display: flex;
-  flex-direction: column;
-  padding: 0.75rem 0.75rem 1.25rem;
-  border-radius: 20px;
-  background: #fbf6ee;
-  box-shadow: inset 0 0 0 1px rgb(17 23 21 / 0.08);
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
-.x-how__card:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    inset 0 0 0 1px rgb(17 23 21 / 0.14),
-    0 14px 30px -18px rgb(17 23 21 / 0.35);
-}
-.x-how__art {
-  width: 100%;
-  height: auto;
-  margin-bottom: 0.9rem;
-  border-radius: 14px;
-  background: #f6efe2;
-}
-.x-how__n {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.08em;
-  color: #b8432a; /* the signal red, deep enough for small text on bone (5:1) */
-}
-.x-how__step {
-  margin-top: 0.25rem;
-  font-family: var(--font-display);
-  font-stretch: 112%;
-  font-weight: 700;
-  font-size: 1.35rem;
-  line-height: 1.1;
-}
-.x-how__text {
-  margin-top: 0.5rem;
-  color: rgb(17 23 21 / 0.72);
-  line-height: 1.55;
-}
-.x-how__link {
-  align-self: flex-start;
-  justify-self: start;
-  margin-top: 0.8rem;
-  padding: 0.55rem 1.1rem;
-  border-radius: 999px;
-  background: var(--color-obsidian);
-  color: var(--color-bone);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-.x-how__link:hover {
-  background: var(--color-signal);
-  color: var(--color-obsidian);
-}
-.x-how__link span {
-  display: inline-block;
-  transition: transform 0.2s ease;
-}
-.x-how__card:hover .x-how__link span {
-  transform: translateX(3px);
-}
-.x-how__count {
-  font: 700 13px var(--font-geist, sans-serif);
-  fill: #23324a;
-}
-.x-how__rupee {
-  font: 700 20px var(--font-geist, sans-serif);
-  fill: #23324a;
-}
-.ya-beam,
-.ya-cut {
-  fill: none;
-  stroke: #e8704f;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-dasharray: 5 6;
-  opacity: 0;
-}
-.ya.is-in .ya-beam {
-  animation: ya-beam 2.8s ease-in-out 1.4s infinite;
-}
-.ya.is-in .ya-cut {
-  animation: ya-fade 0.6s ease 0.8s forwards;
-}
-.ya-cut {
-  stroke: #fbf6ee; /* the saw's lines, light on the orange block */
-}
-.ya-soft {
-  opacity: 0.55;
-}
-@keyframes ya-beam {
-  0%,
-  100% {
-    opacity: 0;
-    stroke-dashoffset: 0;
-  }
-  20%,
-  70% {
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: -44;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .x-how__card,
-  .x-how__card:hover {
-    transform: none;
-    transition: none;
-  }
-  .ya-cut,
-  .ya-beam {
-    opacity: 1;
   }
 }
 
@@ -287,10 +161,6 @@
     transform: scale(1);
   }
 }
-.x-how__card > :not(.x-how__art, .x-how__link) {
-  padding-inline: 0.5rem;
-}
-
 /* the section right after a band starts closer: the band already opened the page */
 .x-band + section {
   padding-top: clamp(1.5rem, 5svh, 3rem);
