@@ -6,6 +6,7 @@ import { FilmLoop } from "@/components/cross/FilmLoop";
 import { FilmScenes } from "@/components/cross/FilmScenes";
 import { HowItWorks } from "@/components/cross/HowItWorks";
 import { ChapterRail } from "@/components/cross/ChapterRail";
+import { DrawnBand } from "@/components/cross/DrawnBand";
 import { LegalLinks } from "@/components/cross/LegalLinks";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import "./chapters.css";
@@ -452,17 +453,30 @@ export default function ChaptersPrototype() {
           </div>
         </section>
 
-        {/* ---------- StoneX: a camera over the real screen ---------- */}
         {/* ---------- How it works: the three drawn steps ---------- */}
         <HowItWorks />
 
+        <DrawnBand
+          id="c-twin"
+          film="twin-loop"
+          title="Every stone has a digital twin."
+          points={[
+            "Its real photo, size and place, on your phone",
+            "Scan the QR tag to open it",
+            "Moved or sold? The twin shows it",
+          ]}
+        />
+
+        {/* ---------- StoneX: a camera over the real screen ---------- */}
         <section id="stonex" className="c-x on-light" aria-labelledby="c-x-title">
           <div className="c-x__open">
-            <p className="x-label c-x__kicker">Chapter 01 · the yard</p>
             <h2 id="c-x-title" className="c-x__title x-display">
               StoneX <span>ERP</span>
             </h2>
             <p className="c-x__sub">Your yard, on one screen.</p>
+            <a href="/stonex-erp" className="x-btn c-more">
+              Open StoneX ERP <span aria-hidden="true">→</span>
+            </a>
           </div>
 
           {/* Scroll-driven camera (motion + support only). */}
@@ -550,12 +564,6 @@ export default function ChaptersPrototype() {
               <li key={m.label}>{m.label}</li>
             ))}
           </ul>
-          <p className="c-x__note x-label">StoneX · inventory · fictional demo yard</p>
-          <p className="c-x__more">
-            <a href="/stonex-erp" className="x-link-cut c-more">
-              See StoneX ERP <span aria-hidden="true">→</span>
-            </a>
-          </p>
         </section>
 
         {/* ---------- StoneVision: the slab and its twin lie down as a floor ---------- */}
@@ -578,14 +586,13 @@ export default function ChaptersPrototype() {
                 </span>
               </div>
             </div>
-            <p className="x-label c-v__kicker">Chapter 02 · in the Showroom</p>
             <h2 id="c-v-title" className="c-v__title x-display">
               StoneVision
             </h2>
             <div className="c-v__copy">
               <p className="c-v__line">Your real slab, on their floor.</p>
-              <a href="/stonevision" className="x-link-cut c-more">
-                Try StoneVision <span aria-hidden="true">→</span>
+              <a href="/stonevision" className="x-btn c-more">
+                Open StoneVision <span aria-hidden="true">→</span>
               </a>
             </div>
           </div>
@@ -594,13 +601,12 @@ export default function ChaptersPrototype() {
         {/* ---------- Showroom: the yard's stone, standing ---------- */}
         <section id="showroom" className="c-s on-light" aria-labelledby="c-s-title">
           <div className="c-s__head">
-            <p className="x-label">Chapter 03 · part of StoneX</p>
             <h2 id="c-s-title" className="c-s__title x-display">
               Showroom
             </h2>
             <p className="c-s__line">Your available stone, online.</p>
-            <a href="/showroom" className="x-link-cut c-more">
-              See the Showroom <span aria-hidden="true">→</span>
+            <a href="/showroom" className="x-btn c-more">
+              Open the Showroom <span aria-hidden="true">→</span>
             </a>
           </div>
           <div className="c-s__hall">
@@ -636,7 +642,7 @@ export default function ChaptersPrototype() {
               Book a demo <span aria-hidden="true">→</span>
             </a>
           </h2>
-          <Contact />
+          <Contact here="/" />
           <footer className="c-foot x-label">
             <span className="x-wordmark c-foot__mark">
               <Wordmark />

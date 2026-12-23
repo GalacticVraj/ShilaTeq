@@ -173,3 +173,59 @@
     transition: none;
   }
 }
+
+/* Back to top: hidden (and out of the tab order) until a screen has gone by. */
+.x-up {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 18;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: var(--color-signal);
+  color: var(--color-obsidian);
+  box-shadow:
+    0 0 0 2px var(--color-bone),
+    0 8px 22px -8px rgb(0 0 0 / 0.55);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s;
+}
+.x-up[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+.x-up:hover {
+  background: #ff6a54;
+}
+.x-up:focus-visible {
+  outline: 3px solid var(--color-obsidian);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--color-bone);
+}
+.x-up svg {
+  width: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .x-up {
+    transition: none;
+  }
+}
+
+/* Every page's footer leaves the button its corner. */
+footer.x-label {
+  padding-right: 5rem;
+}

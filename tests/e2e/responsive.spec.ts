@@ -26,10 +26,10 @@ for (const route of ["/", "/stonex-erp", "/stonevision", "/showroom", "/legal/pr
 for (const route of ["/", "/stonex-erp", "/stonevision", "/showroom"]) {
   test(`the drawn film is there and stops when asked: ${route}`, async ({ page }) => {
     await page.goto(route);
-    const film = page.locator(".x-how__film");
+    for (const v of await page.locator(".x-how__film video").all())
+      expect((await page.request.head((await v.getAttribute("src"))!)).status()).toBe(200);
+    const film = page.locator(".x-how__film").first();
     await film.scrollIntoViewIfNeeded();
-    const src = await film.locator("video").getAttribute("src");
-    expect((await page.request.head(src!)).status()).toBe(200);
     // CI's Chromium may lack H.264: only check the button where the film can play
     const plays = await film
       .locator("video")

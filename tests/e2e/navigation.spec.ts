@@ -27,6 +27,29 @@ test("header links navigate", async ({ page }, testInfo) => {
   await expect(page).toHaveURL(/\/showroom$/);
 });
 
+test("back to top appears after a screen and works", async ({ page }) => {
+  await page.goto("/showroom");
+  const up = page.getByRole("link", { name: "Back to top" });
+  await expect(up).toBeHidden();
+  await page.locator("#faq").scrollIntoViewIfNeeded();
+  await up.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
+  await expect(up).toBeHidden();
+});
+
+test("every page ends with buttons to the other pages", async ({ page }) => {
+  for (const [path, count] of [
+    ["/", 3],
+    ["/stonex-erp", 3],
+    ["/legal/terms", 4],
+  ] as const) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("navigation", { name: "Other pages" }).getByRole("link"),
+    ).toHaveCount(count);
+  }
+});
+
 // The ERP app opens the first three; the rest are pages the site used to have.
 const moved = {
   "/privacy": "/legal/privacy",

@@ -1,4 +1,5 @@
 import { YardArt } from "./YardArt";
+import { PageLinks } from "./PageLinks";
 import "./contact.css";
 
 export const PEOPLE = [
@@ -12,13 +13,13 @@ export const waLink = (
   text = "Hi ShilaTeq, I'd like a demo of StoneX and StoneVision for my yard.",
 ) => `https://wa.me/${PEOPLE[0].number}?text=${encodeURIComponent(text)}`;
 
-/** Direct contact, the same on every page: call or WhatsApp a person, or email. */
-export function Contact() {
+/** The end of every page: the way to the other pages, then call or WhatsApp a person, or email. */
+export function Contact({ here }: { here?: string }) {
   return (
     <section id="contact" className="x-contact" aria-labelledby="x-contact-title">
+      <PageLinks here={here} />
       <div className="x-contact__head">
         <div>
-          <p className="x-label x-contact__kicker">Contact</p>
           <h2 id="x-contact-title" className="x-contact__title">
             Talk to us directly.
           </h2>

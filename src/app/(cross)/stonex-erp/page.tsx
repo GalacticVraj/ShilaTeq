@@ -60,16 +60,10 @@ const SCREEN_MARKS: Mark[] = [
   { label: "Sales: leads to GST invoices", x: 35, y: 602, w: 440, h: 536, side: "left" },
   { label: "Purchases & suppliers", x: 35, y: 1163, w: 440, h: 202, side: "left" },
   { label: "Workers & payroll", x: 35, y: 1385, w: 440, h: 293, side: "left" },
-  // And the screen itself.
-  { label: "Arrivals → blocks → slabs", x: 576, y: 285, w: 821, h: 81, side: "right" },
+  // And the screen itself: three things, not every column.
   { label: "Show it on the buyer’s floor", x: 1917, y: 177, w: 406, h: 78, side: "top" },
-  { label: "Stock value & old stock, live", x: 867, y: 452, w: 841, h: 43, side: "right" },
-  { label: "Its own code", x: 658, y: 778, w: 350, h: 86, side: "top" },
-  { label: "Size & sq ft", x: 1279, y: 782, w: 147, h: 78, side: "bottom" },
-  { label: "Yard place", x: 1606, y: 796, w: 110, h: 46, side: "top" },
-  { label: "Sold or reserved", x: 1853, y: 793, w: 176, h: 54, side: "bottom" },
-  { label: "Days in yard", x: 2241, y: 799, w: 54, h: 39, side: "top" },
-  { label: "QR label", x: 2739, y: 795, w: 46, h: 47, side: "bottom", end: true },
+  { label: "Stock value, live", x: 867, y: 452, w: 841, h: 43, side: "right" },
+  { label: "Its QR tag", x: 2739, y: 795, w: 46, h: 47, side: "bottom", end: true },
 ];
 
 // A window on the inventory screen, in its pixels: the list itself, without the sidebar.
@@ -152,15 +146,15 @@ const MODULES: [string, string, ReactNode][] = [
 const FAQ: [string, string][] = [
   [
     "How do buyers find my stone?",
-    "Your available stock is in your online Showroom. Share its link on WhatsApp. Buyers browse, search in plain words, even “safed marble”, and try a slab on their floor with StoneVision.",
+    "Share your Showroom link on WhatsApp. Buyers browse, search and try a slab on their floor.",
   ],
   [
     "What happens when a buyer enquires?",
-    "It lands in StoneX as a lead with the stone they chose. Reply on WhatsApp in one tap, then quote, order and invoice in StoneX.",
+    "It lands in StoneX as a lead, with the stone they chose. Reply on WhatsApp in one tap.",
   ],
   [
     "Will my yard team use it?",
-    "Worker screens are in Hindi and English, run on a phone, and keep working offline.",
+    "Yes. It’s in Hindi and English, on their phone, and works offline.",
   ],
   ["Does it connect to Tally?", "Not directly. Every report exports to Excel or PDF."],
 ];
@@ -326,19 +320,16 @@ export default function StonexErpPage() {
         <DrawnBand
           id="e-band"
           film="office-loop"
-          kicker="In a nutshell"
           title="Your whole office on one system."
-          text="Stock, quotations, orders, GST invoices, dispatch, payments and workers in one place. The office, the workers' phones and your showroom all read the same numbers."
           points={[
-            "GST invoices, quotes and gate passes in a tap",
-            "Workers record their cuts on a phone",
-            "Who owes you, and how much, at a glance",
+            "GST invoices, quotes and gate passes",
+            "Workers log cuts on a phone",
+            "See who owes you",
           ]}
         />
 
         <section id="loop" className="e-sec e-sec--light e-loop" aria-labelledby="e-loop-title">
           <div className="e-head e-reveal">
-            <p className="x-label e-head__no">What makes StoneX different</p>
             <h2 id="e-loop-title" className="e-head__title">
               From your yard to the buyer’s floor.
             </h2>
@@ -407,13 +398,23 @@ export default function StonexErpPage() {
               <h3 className="e-loop__title">Back in StoneX</h3>
             </li>
           </ol>
-          <p className="e-cap x-label">Yard: demo screen · the rest drawn to explain</p>
         </section>
+
+        {/* ---------- Digital twin ---------- */}
+        <DrawnBand
+          id="e-twin"
+          film="twin-loop"
+          title="Every stone has a digital twin."
+          points={[
+            "Its real photo, size and place, on your phone",
+            "Scan the QR tag to open it",
+            "Moved or sold? The twin shows it",
+          ]}
+        />
 
         {/* ---------- Tour: the real screen ---------- */}
         <section id="tour" className="e-sec e-sec--ink e-toursec" aria-labelledby="e-tour-title">
           <div className="e-head e-reveal">
-            <p className="x-label e-head__no">The screen</p>
             <h2 id="e-tour-title" className="e-head__title">
               Your whole yard on one screen.
             </h2>
@@ -424,7 +425,7 @@ export default function StonexErpPage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   {...inv}
-                  alt="StoneX inventory for a fictional demo yard, labelled: its modules (dashboard and reports; stock and Find Stone; sales from leads to GST invoices; purchases and suppliers; workers and payroll); arrivals, blocks and slabs; show it on the buyer’s floor; stock value and old stock, live; and on each block its own code, size and square feet, yard place, sold or reserved, days in the yard and its QR label."
+                  alt="StoneX inventory for a fictional demo yard, labelled: its modules (dashboard and reports; stock and Find Stone; sales from leads to GST invoices; purchases and suppliers; workers and payroll), show it on the buyer’s floor, live stock value, and each block’s QR tag."
                 />
                 <Marks marks={SCREEN_MARKS} w={INV.w} h={INV.h} />
               </div>
@@ -441,7 +442,6 @@ export default function StonexErpPage() {
         {/* ---------- Search ---------- */}
         <section id="search" className="e-sec e-sec--ink e-asksec" aria-labelledby="e-ask-title">
           <div className="e-head e-reveal">
-            <p className="x-label e-head__no">Search</p>
             <h2 id="e-ask-title" className="e-head__title">
               Find any stone by typing like you talk.
             </h2>
@@ -454,9 +454,8 @@ export default function StonexErpPage() {
         {/* ---------- Modules ---------- */}
         <section id="modules" className="e-sec e-sec--light" aria-labelledby="e-mod-title">
           <div className="e-head e-reveal">
-            <p className="x-label e-head__no">Inside StoneX</p>
             <h2 id="e-mod-title" className="e-head__title">
-              Everything else the business runs on.
+              Everything your yard needs.
             </h2>
           </div>
           <ul className="e-mods">
@@ -475,7 +474,6 @@ export default function StonexErpPage() {
         {/* ---------- FAQ + Book a demo ---------- */}
         <section id="faq" className="e-sec e-sec--light e-faq" aria-labelledby="e-faq-title">
           <div className="e-faq__lead">
-            <p className="x-label e-head__no">Questions</p>
             <h2 id="e-faq-title" className="e-head__title">
               See it on your own stock.
             </h2>
@@ -500,7 +498,7 @@ export default function StonexErpPage() {
             ))}
           </div>
         </section>
-        <Contact />
+        <Contact here="/stonex-erp" />
       </main>
 
       <footer className="e-foot x-label">

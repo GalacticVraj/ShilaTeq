@@ -11,12 +11,14 @@ export function HeaderScroll() {
   useEffect(() => {
     const bar = document.querySelector<HTMLElement>(".x-top");
     if (!bar) return;
+    const up = document.querySelector<HTMLElement>(".x-up");
     let last = window.scrollY;
     let queued = false;
     const update = () => {
       queued = false;
       const y = window.scrollY;
       bar.toggleAttribute("data-solid", y > 24);
+      up?.toggleAttribute("data-on", y > window.innerHeight);
       if (y < 160 || y < last - 4 || bar.matches(":focus-within"))
         bar.removeAttribute("data-hidden");
       else if (y > last + 4) bar.setAttribute("data-hidden", "");
