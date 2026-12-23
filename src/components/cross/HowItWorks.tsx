@@ -1,4 +1,5 @@
 import { Drawn, Fill, Line } from "./Drawn";
+import { FilmLoop } from "./FilmLoop";
 import { PALETTE as C } from "./palette";
 import "./how.css";
 
@@ -153,6 +154,10 @@ export function HowItWorks() {
         <h2 id="x-how-title" className="x-how__title">
           From block to buyer&apos;s floor, in three steps.
         </h2>
+      </div>
+      {/* The three steps as one drawn shot (stonex-demo-video, src/Yard.tsx); the steps below say it. */}
+      <div className="x-how__film">
+        <FilmLoop src="/film/yard-loop.mp4" />
       </div>
       <ol className="x-how__list">
         {STEPS.map((s) => (

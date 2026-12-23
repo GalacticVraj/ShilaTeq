@@ -47,10 +47,57 @@
     scroll-snap-align: start;
   }
 }
+.x-how__film {
+  position: relative;
+  aspect-ratio: 7 / 5;
+  margin-top: 1.5rem;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #f6efe2 url("/film/yard-loop.jpg") center / cover;
+}
 @media (min-width: 52rem) {
+  /* the words on the left, a quiet looping film on the right */
+  .x-how {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(1.5rem, 4vw, 4rem);
+  }
+  .x-how__film {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin-top: 0;
+  }
   .x-how__list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
+    gap: 0;
+    align-self: start;
+  }
+  .x-how .x-how__card {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    padding: 1.25rem 0;
+    border-top: 1px solid rgb(17 23 21 / 0.14);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+  .x-how__card > :not(.x-how__art, .x-how__n) {
+    grid-column: 2;
+  }
+  .x-how .x-how__card > * {
+    padding-inline: 0;
+  }
+  .x-how .x-how__art {
+    display: none; /* the film shows it */
+  }
+  .x-how .x-how__n {
+    grid-row: 1;
+    margin-top: 0.5rem;
+  }
+  .x-how .x-how__link {
+    padding-top: 0.6rem;
   }
 }
 .x-how__card {

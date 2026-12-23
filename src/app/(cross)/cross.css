@@ -1608,10 +1608,28 @@
 }
 .f-film__toggle {
   right: var(--gutter);
-  min-width: 3.75rem;
-  min-height: 2rem;
-  padding: 0.3rem 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 999px;
   cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    scale 0.2s ease;
+}
+.f-film__toggle:active {
+  scale: 0.92;
+}
+.f-film__toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 @media (min-width: 40rem) {
   .f-film__label,
@@ -1625,20 +1643,9 @@
   .f-film__more {
     display: inline;
   }
-  .f-film__toggle {
-    min-width: 4.5rem;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.85rem;
-  }
 }
 .f-film__toggle:hover {
   background: var(--film-paper);
-}
-/* The chip stays small; its touch target is at least 44px tall (WCAG 2.5.5). */
-.f-film__toggle::before {
-  content: "";
-  position: absolute;
-  inset: min(0px, (100% - 2.75rem) / 2) 0;
 }
 
 .f-hero__copy {
