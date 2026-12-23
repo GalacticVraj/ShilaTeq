@@ -6,7 +6,7 @@
   color: var(--color-obsidian);
 }
 .x-how__head {
-  max-width: 68rem;
+  max-width: 46rem;
 }
 .x-how__kicker {
   color: #b8432a; /* the signal red, deep enough for small text on bone (5:1) */
@@ -16,8 +16,8 @@
   font-family: var(--font-display);
   font-stretch: 112%;
   font-weight: 700;
-  font-size: clamp(2.2rem, 1.1rem + 4vw, 5rem);
-  line-height: 0.98;
+  font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3.4rem);
+  line-height: 1.02;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -48,10 +48,83 @@
   }
 }
 @media (min-width: 52rem) {
-  .x-how__list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
+  /* the words on the left, a quiet looping film on the right */
+  .x-how {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(2rem, 6vw, 6rem);
   }
+  .x-how__film {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: min(42vw, 34rem, 66svh);
+    margin-top: 0;
+  }
+  .x-how__list {
+    gap: 0;
+    align-self: start;
+  }
+  .x-how .x-how__card {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    padding: 1.25rem 0;
+    border-top: 1px solid rgb(17 23 21 / 0.14);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+  .x-how__card > :not(.x-how__art, .x-how__n) {
+    grid-column: 2;
+  }
+  .x-how .x-how__card > * {
+    padding-inline: 0;
+  }
+  .x-how .x-how__art {
+    display: none; /* the film shows it */
+  }
+  .x-how .x-how__n {
+    grid-row: 1;
+    margin-top: 0.5rem;
+  }
+  .x-how .x-how__link {
+    padding-top: 0.6rem;
+  }
+}
+.x-how__film {
+  margin-top: 1.5rem;
+}
+.x-how__frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 24px;
+  background-size: cover;
+}
+.x-how__frame .f-film__toggle {
+  top: 0.75rem;
+  right: 0.75rem;
+  bottom: auto;
+}
+/* PREVIEW ONLY: the switch between the three candidates */
+.x-how__pick {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.x-how__pick button {
+  flex: 1;
+  min-height: 2.75rem;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(17 23 21 / 0.2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.x-how__pick button[aria-pressed="true"] {
+  background: var(--color-obsidian);
+  color: #fff;
 }
 .x-how__card {
   display: flex;
@@ -76,16 +149,6 @@
   margin-bottom: 0.9rem;
   border-radius: 14px;
   background: #f6efe2;
-}
-/* The launch film's colours, one a step (the film plays just above). */
-.x-how__card:nth-child(1) .x-how__art {
-  background: var(--color-acid);
-}
-.x-how__card:nth-child(2) .x-how__art {
-  background: #ff9fd6;
-}
-.x-how__card:nth-child(3) .x-how__art {
-  background: #8c8dff;
 }
 .x-how__n {
   font-family: var(--font-mono);

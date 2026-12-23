@@ -1,4 +1,5 @@
 import { Drawn, Fill, Line } from "./Drawn";
+import { SideFilm } from "./SideFilm";
 import { PALETTE as C } from "./palette";
 import "./how.css";
 
@@ -154,6 +155,7 @@ export function HowItWorks() {
           From block to buyer&apos;s floor, in three steps.
         </h2>
       </div>
+      <SideFilm />
       <ol className="x-how__list">
         {STEPS.map((s) => (
           <li key={s.n} className="x-how__card">

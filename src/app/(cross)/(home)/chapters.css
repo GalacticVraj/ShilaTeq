@@ -9,9 +9,6 @@
 .c-page {
   --ink: #090c0b;
   --deep: #0b3a2d;
-  /* The launch film's two extra colours: a chapter opens out of one of them. */
-  --film-blue: #3a3cff;
-  --film-pink: #ff9fd6;
   --g: clamp(1rem, 4vw, 3rem);
   position: relative;
   background: var(--ink);
@@ -1157,15 +1154,8 @@
     /* Opening: the plate shrinks to a strip, the strip closes to the red cut,
        the cut widens and opens on the name. One stage, held while you scroll. */
     .c-open {
-      /* 280svh for the film and the cut (--open), then 50svh in which the name's red
-         dot grows over the screen and hands over to the launch film (--burst). */
-      height: 330svh;
-      view-timeline:
-        --open block,
-        --burst block;
-      view-timeline-inset:
-        0px -50svh,
-        0px;
+      height: 280svh; /* was 400svh: the same film and cut, a shorter scroll */
+      view-timeline: --open block;
     }
     .c-open__stage {
       position: sticky;
@@ -1217,14 +1207,9 @@
       inset: auto 0;
       top: calc(50% - var(--open-up));
       height: calc(var(--open-up) + var(--open-down));
-      overflow: visible; /* its clip-path does the cutting; the dot grows out of it */
-      animation:
-        c-open-win linear both,
-        c-win-free linear forwards;
-      animation-timeline: --open, --burst;
-      animation-range:
-        contain 56% contain 76%,
-        contain 82% contain 86%;
+      animation: c-open-win linear both;
+      animation-timeline: --open;
+      animation-range: contain 56% contain 76%;
     }
     .c-name__rule {
       top: 50%;
@@ -1244,24 +1229,12 @@
     }
     .c-name__line,
     .c-name__products {
-      animation:
-        c-in linear both,
-        c-off linear forwards;
-      animation-timeline: --open, --burst;
-      animation-range:
-        contain 76% contain 90%,
-        contain 82% contain 88%;
-    }
-    .c-name__mark .x-wordmark__dot {
-      animation: c-burst linear both;
-      animation-timeline: --burst;
-      animation-range: contain 82% contain 97%;
+      animation: c-in linear both;
+      animation-timeline: --open;
+      animation-range: contain 76% contain 90%;
     }
 
     /* Each chapter opens from the red cut. */
-    .c-x {
-      background: var(--film-blue);
-    }
     .c-x__open {
       view-timeline: --xo block;
     }
@@ -1373,7 +1346,6 @@
        it like a book, the light crosses the floor. */
     .c-v {
       height: 210svh; /* was 280svh */
-      background: var(--film-pink);
       view-timeline: --v block;
     }
     .c-v__stage {
@@ -1454,24 +1426,6 @@
 @keyframes c-off {
   to {
     opacity: 0;
-  }
-}
-/* The window lets the dot out over the whole screen. */
-@keyframes c-win-free {
-  from {
-    clip-path: inset(0);
-  }
-  to {
-    clip-path: inset(-100svh 0);
-  }
-}
-@keyframes c-burst {
-  from {
-    transform: translateX(-50%) scale(1);
-    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.5);
-  }
-  to {
-    transform: translateX(-50%) scale(64);
   }
 }
 @keyframes c-paper-out {

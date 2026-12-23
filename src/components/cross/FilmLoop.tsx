@@ -8,11 +8,8 @@ import { useEffect, useRef, useState } from "react";
  * fifth of it is on screen and always stops when it leaves; with reduced motion
  * or Save-Data it never starts by itself, only from its visible Pause / Play
  * control (WCAG 2.2.2).
- *
- * `tall` is the file for an upright screen (a phone); `from` is how much of the film
- * must be on screen before it starts. data-live says it will play by itself.
  */
-export function FilmLoop({ src, tall, from = 0.2 }: { src: string; tall?: string; from?: number }) {
+export function FilmLoop({ src }: { src: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   // The visitor's pause wins over "play while visible".
   const held = useRef(false);
@@ -23,12 +20,10 @@ export function FilmLoop({ src, tall, from = 0.2 }: { src: string; tall?: string
     const v = ref.current;
     if (!v) return;
     v.muted = true;
-    if (tall && matchMedia("(orientation: portrait)").matches) v.src = tall;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
       ?.saveData;
     // A calm setting never starts or resumes the film; it still stops off screen.
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || !!saveData;
-    v.toggleAttribute("data-live", !calm);
     // Autoplay can be refused (an iPhone in Low Power Mode): then the visitor's first
     // tap anywhere starts it, as a tap is allowed to.
     const onTap = () => {
@@ -36,8 +31,7 @@ export function FilmLoop({ src, tall, from = 0.2 }: { src: string; tall?: string
     };
     let waiting = false;
     const start = () =>
-      v.play().catch((e: DOMException) => {
-        if (e.name === "NotAllowedError") v.removeAttribute("data-live");
+      v.play().catch(() => {
         if (waiting) return;
         waiting = true;
         document.addEventListener("touchend", onTap, { once: true, passive: true });
@@ -45,10 +39,10 @@ export function FilmLoop({ src, tall, from = 0.2 }: { src: string; tall?: string
       });
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.intersectionRatio < from) v.pause();
+        if (e.intersectionRatio < 0.2) v.pause();
         else if (!calm && !held.current) start();
       },
-      { threshold: [0, from] },
+      { threshold: [0, 0.2] },
     );
     io.observe(v);
     return () => {
@@ -56,7 +50,7 @@ export function FilmLoop({ src, tall, from = 0.2 }: { src: string; tall?: string
       document.removeEventListener("touchend", onTap);
       document.removeEventListener("click", onTap);
     };
-  }, [tall, from]);
+  }, []);
 
   const toggle = () => {
     const v = ref.current;
