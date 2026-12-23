@@ -80,8 +80,10 @@ export function FilmLoop({ src }: { src: string }) {
         onPause={() => setPlaying(false)}
       />
       <button type="button" className="f-film__toggle x-label js-only" onClick={toggle}>
-        {playing ? "Pause" : "Play"}
-        <span className="sr-only"> film</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={playing ? "M8 5v14M16 5v14" : "M8 5l11 7-11 7z"} />
+        </svg>
+        <span className="sr-only">{playing ? "Pause" : "Play"} film</span>
       </button>
     </>
   );
