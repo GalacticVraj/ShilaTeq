@@ -1,10 +1,10 @@
 import type { CSSProperties, ImgHTMLAttributes, ReactNode } from "react";
 import type { Metadata } from "next";
 import { DrawnBand } from "@/components/cross/DrawnBand";
-import { ErpArt } from "@/components/cross/PageArt";
 import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
 import { Contact, waLink } from "@/components/cross/Contact";
+import { LegalLinks } from "@/components/cross/LegalLinks";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import YardSearch from "./YardSearch";
 import "./erp.css";
@@ -325,7 +325,7 @@ export default function StonexErpPage() {
         {/* ---------- Loop: the difference ---------- */}
         <DrawnBand
           id="e-band"
-          art={<ErpArt />}
+          film="office-loop"
           kicker="In a nutshell"
           title="Your whole office on one system."
           text="Stock, quotations, orders, GST invoices, dispatch, payments and workers in one place. The office, the workers' phones and your showroom all read the same numbers."
@@ -509,6 +509,7 @@ export default function StonexErpPage() {
           <span className="sr-only">ShilaTeq</span>
         </span>
         <span>every screen: fictional demo yard</span>
+        <LegalLinks />
         <span>© 2026 ShilaTeq</span>
       </footer>
     </div>

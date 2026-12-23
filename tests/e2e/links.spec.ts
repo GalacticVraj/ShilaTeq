@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-/** Broken-link guard: gather every internal link from key hub pages (which
- *  include the footer) and assert each resolves. Catches dangling routes. */
+/** Broken-link guard: gather every internal link from the pages (footers
+ *  included) and assert each resolves. Catches dangling routes. */
 
-const seeds = ["/", "/product", "/why", "/resources", "/legal", "/about"];
+const seeds = ["/", "/stonex-erp", "/stonevision", "/showroom", "/legal/privacy", "/legal/terms"];
 
-test("no broken internal links across hub pages + footer", async ({ page, request }) => {
+test("no broken internal links across the pages", async ({ page, request }) => {
   const targets = new Set<string>();
   for (const seed of seeds) {
     await page.goto(seed);

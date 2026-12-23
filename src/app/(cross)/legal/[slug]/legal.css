@@ -1,0 +1,74 @@
+/* Privacy, Terms and Refund: one readable column on the bone ground. */
+.l-page {
+  --g: clamp(1rem, 4vw, 3rem);
+  background: var(--color-obsidian);
+  color: var(--color-bone);
+}
+.l-main {
+  padding: clamp(7rem, 16svh, 10rem) var(--g) clamp(3rem, 9svh, 6rem);
+  background: var(--color-bone);
+  color: var(--color-obsidian);
+}
+.l-main > * {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.l-title {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.l-date {
+  margin-top: 1rem;
+  color: var(--color-slate);
+}
+.l-draft,
+.l-body blockquote {
+  margin-block: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: #f6efe2;
+}
+.l-body {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.l-body h2 {
+  margin-top: 2.25rem;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+.l-body p,
+.l-body ul {
+  margin-top: 0.9rem;
+}
+.l-body blockquote p {
+  margin-top: 0;
+}
+.l-body ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.l-body a {
+  color: var(--color-malachite);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.l-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding: 1.25rem var(--g) 1.75rem;
+  border-top: 1px solid var(--color-rule-dark);
+  color: var(--color-lichen);
+}

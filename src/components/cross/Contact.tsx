@@ -15,7 +15,7 @@ export const waLink = (
 /** Direct contact, the same on every page: call or WhatsApp a person, or email. */
 export function Contact() {
   return (
-    <section className="x-contact" aria-labelledby="x-contact-title">
+    <section id="contact" className="x-contact" aria-labelledby="x-contact-title">
       <div className="x-contact__head">
         <div>
           <p className="x-label x-contact__kicker">Contact</p>

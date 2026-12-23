@@ -5,13 +5,9 @@
       "startServerReadyPattern": "Ready|started server|Local:",
       "url": [
         "http://localhost:3000/",
-        "http://localhost:3000/product/inventory-qr",
-        "http://localhost:3000/why/vs-tally-accounting",
-        "http://localhost:3000/pricing",
-        "http://localhost:3000/guides/dead-capital",
-        "http://localhost:3000/faq",
-        "http://localhost:3000/about",
-        "http://localhost:3000/contact",
+        "http://localhost:3000/stonex-erp",
+        "http://localhost:3000/stonevision",
+        "http://localhost:3000/showroom",
         "http://localhost:3000/legal/privacy"
       ],
       "numberOfRuns": 3,

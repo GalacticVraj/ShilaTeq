@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import { DrawnBand } from "@/components/cross/DrawnBand";
-import { ShowroomArt } from "@/components/cross/PageArt";
 import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
 import { Contact, waLink } from "@/components/cross/Contact";
+import { LegalLinks } from "@/components/cross/LegalLinks";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import SearchShots from "./SearchShots";
 // The product pages' shared system (hero on marble, sections, chips, FAQ, footer) lives in vision.css.
@@ -232,7 +232,7 @@ export default function ShowroomPage() {
         {/* ---------- What buyers see ---------- */}
         <DrawnBand
           id="s-band"
-          art={<ShowroomArt />}
+          film="showroom-loop"
           kicker="In a nutshell"
           title="Your stone, on every buyer's phone."
           text="A showroom link with the stone you have in stock. Buyers browse it on their phone at any hour, and ask you for a quote on the slab they like."
@@ -439,6 +439,7 @@ export default function ShowroomPage() {
           <span className="sr-only">ShilaTeq</span>
         </span>
         <span>screens: StoneX’s Showroom on a fictional demo yard · stone photos: samples</span>
+        <LegalLinks />
         <span>© 2026 ShilaTeq</span>
       </footer>
     </div>

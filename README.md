@@ -47,10 +47,10 @@ Your whole yard on one phone — every block, every rupee, every worker, every c
 
 ## ✨ What is this?
 
-This repository is the **public marketing &amp; documentation website** for **ShilaTeq** — a mobile-first, multi-tenant ERP built for the way Indian stone yards actually work: on cheap Android phones, in Hindi and English, across patchy shop-floor connectivity, in rupees and GST.
+This repository is the **public marketing website** for **ShilaTeq** — a mobile-first, multi-tenant ERP built for the way Indian stone yards actually work: on cheap Android phones, in Hindi and English, across patchy shop-floor connectivity, in rupees and GST.
 
 > [!NOTE]
-> **This is the website, not the product.** The ShilaTeq platform (the ERP itself) lives in a separate codebase. This repo is the marketing front door: the story, the product pages, the demo funnel, comparisons, pricing, guides, and a full MDX documentation hub — all engineered to enterprise quality gates.
+> **This is the website, not the product.** The ShilaTeq platform (the ERP itself) lives in a separate codebase. This repo is the marketing front door: the home page and three product pages (StoneX ERP, StoneVision, Showroom), plus the legal pages.
 
 The site's job is to explain, in plain language, how one platform carries a stone block all the way from the quarry truck to a delivered, GST-compliant invoice — and to turn a visitor into a WhatsApp conversation or a demo.
 
@@ -71,11 +71,8 @@ The site's job is to explain, in plain language, how one platform carries a ston
 | **Framework** | [Next.js 16](https://nextjs.org) (App Router, RSC) | Static-first marketing pages with server components; per-route metadata, sitemap, robots &amp; manifest |
 | **UI** | [React 19](https://react.dev) + [Tailwind CSS v4](https://tailwindcss.com) | Design-token driven; light-theme locked, motion is progressive enhancement |
 | **Language** | [TypeScript 5](https://www.typescriptlang.org) (strict) | `tsc --noEmit` is a CI gate |
-| **Content** | [`next-mdx-remote`](https://github.com/hashicorp/next-mdx-remote) + `remark-gfm` + `rehype-slug` | The 14-part documentation hub renders from Markdown |
-| **Forms** | [`react-hook-form`](https://react-hook-form.com) + [Zod](https://zod.dev) | Type-safe, validated contact &amp; demo-qualification forms |
-| **QR** | [`qrcode`](https://github.com/soldair/node-qrcode) | Showroom / block-identity QR previews |
-| **Analytics** | [PostHog](https://posthog.com) · [Vercel Analytics](https://vercel.com/analytics) + Speed Insights | Load only when their keys are set |
-| **Testing** | [Playwright](https://playwright.dev) + [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm) | Navigation, demo, a11y, broken-link &amp; responsive E2E |
+| **Content** | [`next-mdx-remote`](https://github.com/hashicorp/next-mdx-remote) | The legal pages are Markdown (`src/content/legal.ts`) |
+| **Testing** | [Playwright](https://playwright.dev) + [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm) | Navigation, old addresses, a11y, broken-link &amp; responsive E2E |
 | **Perf** | [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) | Performance / a11y / SEO / best-practice budgets |
 | **DX** | ESLint 9 · Prettier + `prettier-plugin-tailwindcss` | Format &amp; lint enforced in CI |
 
@@ -86,42 +83,13 @@ The site's job is to explain, in plain language, how one platform carries a ston
 ## 📁 Project structure
 
 ```text
-ShilaTeq/
-├── .github/
-│   ├── assets/banner.svg          # animated hero banner (this README)
-│   └── workflows/ci.yml           # quality-gate pipeline (Node 22)
-├── public/                        # static SVGs & assets
-├── src/
-│   ├── app/                       # Next.js App Router — every route lives here
-│   │   ├── page.tsx               # 🏠 home (the narrative hero)
-│   │   ├── layout.tsx             # root layout: fonts, header, footer, analytics
-│   │   ├── product/               # overview + 4 pillar pages
-│   │   │   ├── inventory-qr/      #   📦 inventory & QR identity
-│   │   │   ├── sales-gst/         #   🧾 sales, payments & GST
-│   │   │   ├── worker-app/        #   👷 the worker app
-│   │   │   └── showroom/          #   🖥️ showroom & leads
-│   │   ├── why/[slug]/            # comparison pages (vs paper, Excel, Tally, ERP)
-│   │   ├── docs/[slug]/           # MDX documentation hub
-│   │   ├── guides/[slug]/         # how-to guides
-│   │   ├── industries/[slug]/     # industry landing pages
-│   │   ├── legal/[slug]/          # legal / policy pages
-│   │   ├── demo/ pricing/ faq/    # funnel + resources
-│   │   ├── about/ contact/ security/ resources/
-│   │   ├── sitemap.ts robots.ts manifest.ts   # SEO surface
-│   │   └── icon.svg apple-icon.tsx error.tsx not-found.tsx
-│   ├── components/                # UI, chrome, home scenes, docs, forms, analytics
-│   │   ├── chrome/                #   Header · Footer · WhatsAppDock
-│   │   ├── home/                  #   choreographed hero scenes
-│   │   ├── ui/                    #   Button · Badge · Breadcrumbs · JsonLd …
-│   │   └── …                      #   product / why / demo / contact / faq
-│   ├── content/                   # typed content sources
-│   │   └── docs-src/              #   📚 14-part product documentation (Markdown)
-│   ├── config/site.ts             # single home for gate-zero values (see Config)
-│   └── lib/                       # docs loader, analytics, helpers, hooks
-├── tests/e2e/                     # Playwright specs
-├── next.config.ts                # production security headers
-├── lighthouserc.json             # Lighthouse CI budgets
-└── playwright.config.ts
+src/app/(cross)/     the site: (home), stonex-erp, stonevision, showroom, legal/[slug]
+src/components/cross shared pieces: header, contact, drawn films (FilmLoop, DrawnBand)
+src/content/legal.ts Privacy, Terms, Refund
+src/vendor/          StoneVision's engine, synced from the app (scripts/sync-stonevision.mjs)
+public/film/         the films; the drawn loops are made in the stonex-demo-video project
+next.config.ts       security headers and redirects for old addresses
+tests/e2e/           Playwright specs
 ```
 
 ---
@@ -140,7 +108,7 @@ npm run dev
 
 Open **[http://localhost:3000](http://localhost:3000)** 🎉
 
-The site renders honestly with **zero configuration** — every gate-zero value (WhatsApp number, demo URL, analytics keys …) is optional and degrades gracefully when unset. See [Environment variables](#-environment-variables) to light up the live integrations.
+The site needs no configuration.
 
 ### 📜 Scripts
 
@@ -164,7 +132,7 @@ Every push and pull request runs the full **enterprise quality pipeline** in [`.
 ```mermaid
 flowchart LR
     A["🔍 Typecheck"] --> B["🧹 Lint"] --> C["🎨 Format check"]
-    C --> D["🏗️ Build"] --> E["🎭 Playwright E2E<br/>nav · demo · a11y · links · responsive"]
+    C --> D["🏗️ Build"] --> E["🎭 Playwright E2E<br/>nav · a11y · links · responsive"]
     E --> F["💡 Lighthouse CI<br/>perf · a11y · seo · best-practices"]
     classDef g fill:#e5ece2,stroke:#5c7a4a,color:#243a1a;
     class A,B,C,D,E,F g;
@@ -181,36 +149,19 @@ flowchart LR
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Home — the narrative hero (block → QR → invoice) |
-| `/product` | Product overview + four pillar pages (`inventory-qr`, `sales-gst`, `worker-app`, `showroom`) |
-| `/demo` | Zero-infrastructure demo funnel with a qualification form |
-| `/why/*` | Honest comparisons — vs **paper**, vs **Excel &amp; WhatsApp**, vs **Tally**, vs **generic ERP** |
-| `/pricing` | Pricing + recovery calculator |
-| `/resources`, `/guides/*`, `/faq` | Guides, FAQ &amp; resource hub |
-| `/docs/*` | 📚 The 14-part product documentation hub (MDX) |
-| `/industries/*` | Industry-specific landing pages |
-| `/security` | Security &amp; trust posture |
-| `/about`, `/contact` | Company &amp; contact (WhatsApp-first) |
-| `/legal/*` | Legal &amp; policy pages |
-| `/showroom-powered-by` | "Powered by ShilaTeq" showroom badge page |
+| `/` | Home |
+| `/stonex-erp` | StoneX ERP |
+| `/stonevision` | StoneVision, with the live demo |
+| `/showroom` | Showroom |
+| `/legal/privacy`, `/legal/terms`, `/legal/refund` | Legal pages; the app opens them as `/privacy`, `/terms`, `/refund` |
+
+Addresses of pages removed in December 2026 redirect to these (`next.config.ts`).
 
 ---
 
 ## 🔐 Environment variables
 
-All values are **optional** and public (`NEXT_PUBLIC_*`). Following the project's **Honesty Law**, any unset value degrades gracefully — the site never renders a fake number, address, or link. Create a `.env.local` (git-ignored) to enable live integrations:
-
-| Variable | Enables |
-| --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata / sitemap / OG |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | The WhatsApp CTA dock &amp; deep links (else the door hides) |
-| `NEXT_PUBLIC_DEMO_APP_URL` | Live demo launch (else `/demo` shows a pending state) |
-| `NEXT_PUBLIC_SHOWROOM_URL` | Live showroom proof link in the footer |
-| `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` | PostHog analytics (loads only when keyed) |
-| `NEXT_PUBLIC_LEGAL_ENTITY` / `NEXT_PUBLIC_LEGAL_ADDRESS` | Entity facts on legal/trust pages |
-| `NEXT_PUBLIC_CONTACT_EMAIL` / `NEXT_PUBLIC_SECURITY_EMAIL` | Contact &amp; security addresses |
-
-> 🔒 No secrets are committed. `.env*` files are git-ignored, and `src/config/site.ts` is the single, documented home for every gate-zero value.
+`NEXT_PUBLIC_SITE_URL` (optional): the canonical URL for metadata, sitemap and share cards.
 
 ---
 
@@ -226,13 +177,11 @@ All values are **optional** and public (`NEXT_PUBLIC_*`). Following the project'
 
 ## ☁️ Deployment
 
-Optimised for [**Vercel**](https://vercel.com) (analytics &amp; speed-insights are first-party), but it's a standard Next.js app — any Node 22 host works:
+Optimised for [**Vercel**](https://vercel.com), but it's a standard Next.js app — any Node 22 host works:
 
 ```bash
 npm run build && npm run start
 ```
-
-Set the `NEXT_PUBLIC_*` variables in your host's dashboard to enable live integrations.
 
 ---
 

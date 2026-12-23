@@ -6,6 +6,7 @@ import { FilmLoop } from "@/components/cross/FilmLoop";
 import { FilmScenes } from "@/components/cross/FilmScenes";
 import { HowItWorks } from "@/components/cross/HowItWorks";
 import { ChapterRail } from "@/components/cross/ChapterRail";
+import { LegalLinks } from "@/components/cross/LegalLinks";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import "./chapters.css";
 import "./intro.css";
@@ -642,6 +643,7 @@ export default function ChaptersPrototype() {
               <span className="sr-only">ShilaTeq</span>
             </span>
             <span>Screens: fictional demo yard</span>
+            <LegalLinks />
             <span>© 2026 ShilaTeq</span>
           </footer>
         </section>

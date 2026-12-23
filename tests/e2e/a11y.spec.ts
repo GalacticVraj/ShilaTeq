@@ -1,28 +1,19 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-/** Accessibility smoke: axe on a representative page from every section, plus
- *  the night-scene homepage and the interactive demo/contact surfaces. */
+/** Accessibility smoke: axe on every page. */
 
 const routes = [
   "/",
-  "/b/ksh-b0001",
-  "/product/inventory-qr",
-  "/why/vs-paper",
-  "/industries/marble",
-  "/pricing",
-  "/guides/dead-capital",
-  "/faq",
-  "/docs/features",
-  "/about",
-  "/security",
-  "/contact",
+  "/stonex-erp",
+  "/stonevision",
+  "/showroom",
   "/legal/privacy",
-  "/demo",
-  "/demo?step=4",
+  "/legal/terms",
+  "/legal/refund",
 ];
 
-// Audit the settled page: .reveal sections fade in on load, and a mid-fade frame
+// Audit the settled page: sections fade in, and a mid-fade frame
 // reads as low contrast. Reduced motion renders their final state immediately.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 

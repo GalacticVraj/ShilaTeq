@@ -3,8 +3,7 @@
  * in what the site and product actually do (Phase-1 facts). NOTHING here is
  * fabricated legal text: every clause that needs a lawyer's or the founder's
  * input carries an inline review marker (a blockquote), and each doc is banner-
- * flagged as a draft pending review. Rendered through the shared DocContent
- * pipeline. `updated` is the honest authoring date.
+ * flagged as a draft pending review. `updated` is the honest authoring date.
  *
  * Unfinished-section convention in bodies: a blockquote beginning "**Being finalised**".
  * Never fill one with an invented company name, address, GSTIN or registration.
@@ -15,12 +14,10 @@ export type LegalDoc = {
   title: string;
   description: string;
   updated: string;
-  /** Count of review markers — surfaced honestly on the page. */
-  reviewMarkers: number;
   body: string;
 };
 
-const AUTHORED = "2026-07-15";
+const AUTHORED = "2026-12-23";
 
 const ENTITY_NOTE =
   "> **Being finalised** — The company's legal name, registered address and governing law are being finalised with our lawyer and will be added here.";
@@ -32,7 +29,6 @@ export const legalDocs: LegalDoc[] = [
     description:
       "What information ShilaTeq collects, how it's used, and your choices — in plain language. A draft pending legal review.",
     updated: AUTHORED,
-    reviewMarkers: 4,
     body: `${ENTITY_NOTE}
 
 This policy explains, in plain language, what information we handle when you use this website and the ShilaTeq product, and the choices you have. We've written it to be read, not to hide behind jargon.
@@ -48,10 +44,9 @@ Two different things are described here, and they collect very different amounts
 
 We keep the website deliberately light. As it stands today:
 
-- **No advertising cookies** are set.
-- **Analytics only if you agree.** If analytics is switched on, a notice asks first. Only if you choose "Allow" does PostHog (an analytics service, hosted in the EU by default) receive page visits and a random ID kept in your browser. "No thanks" sends nothing. Vercel, which hosts the site, counts visits without cookies and without identifying you.
-- **The demo** runs in your browser with sample data; it does not require an account or personal details.
-- **When you contact us**, you choose what to send. If you use the WhatsApp option, your message and phone number go to us through WhatsApp under WhatsApp's own terms and privacy policy. If you use the contact form, it composes a message you send yourself — this site does not run a server that stores form submissions.
+- **No cookies and no analytics.** The site keeps one note in your browser, until you close the tab, so its opening plays only once, and one about whether StoneVision's floor finder loaded.
+- **StoneVision's room photo stays on your device.** The demo runs in your browser; the photo is not uploaded to us.
+- **When you contact us**, you choose what to send. On WhatsApp, your message and phone number reach us under WhatsApp's own terms and privacy policy; you can also call or email us.
 
 > **Being finalised** — The full list of service providers, with where each stores data, is being finalised and will be added here.
 
@@ -75,9 +70,7 @@ You can contact us to ask what we hold about you, to correct it, or to request d
 
 ## Contact
 
-Questions about this policy: reach us through the [contact page](/contact).
-
-_Last updated: authoring date shown below. This is a working draft pending legal review before production use._`,
+Questions about this policy: reach us through the [contact details](/#contact).`,
   },
 
   {
@@ -86,26 +79,21 @@ _Last updated: authoring date shown below. This is a working draft pending legal
     description:
       "The terms for using this website and the ShilaTeq demo — in plain language. A draft pending legal review.",
     updated: AUTHORED,
-    reviewMarkers: 3,
     body: `${ENTITY_NOTE}
 
-These terms cover your use of this website and the interactive demo. Use of the ShilaTeq product under a subscription is governed by a separate agreement.
+These terms cover your use of this website and the StoneVision demo on it. Use of the ShilaTeq product under a subscription is governed by a separate agreement.
 
 ## Using this website
 
-You're welcome to read, explore the demo, and share our pages. Please don't misuse the site — no attempting to break, overload, or gain unauthorised access to it, and no scraping for competing commercial use.
+You're welcome to read, try the demo, and share our pages. Please don't misuse the site — no attempting to break, overload, or gain unauthorised access to it, and no scraping for competing commercial use.
 
 ## The demo
 
-The demo runs on sample data and is provided so you can evaluate the product. It may change or be unavailable at times. Nothing you do in the demo affects a real yard.
+The StoneVision demo is provided so you can evaluate the product. Its pictures are a preview, not an exact match of the stone or the finished floor. It may change or be unavailable at times.
 
 ## Information, not advice
 
-Our guides and other content are general information about running a stone business — not legal, tax, financial, or professional advice. See the [disclaimer](/legal/disclaimer). Confirm anything important with a qualified professional.
-
-## Roadmap statements
-
-Where we describe features as "on the roadmap," we mean planned direction, not a commitment or a guarantee of timing. We try to be honest about what exists today versus what's coming.
+What we write here is general information about our products, not legal, tax, financial or professional advice. The stock, people and prices in our screens belong to a fictional demo yard.
 
 ## Intellectual property
 
@@ -119,65 +107,7 @@ The site's content, design, and the ShilaTeq name are ours or our licensors'. Yo
 
 ## Contact
 
-Questions: see the [contact page](/contact).
-
-_Last updated: authoring date shown below. This is a working draft pending legal review before production use._`,
-  },
-
-  {
-    slug: "cookies",
-    title: "Cookie Policy",
-    description:
-      "How this website uses cookies and similar storage — honestly. A draft pending review.",
-    updated: AUTHORED,
-    reviewMarkers: 1,
-    body: `This policy explains how this website uses cookies and similar browser storage.
-
-## Where we stand today
-
-This website sets **no advertising cookies**. Most of the browser storage we use is strictly functional — for example, remembering how far you got in the guided demo so you can resume, your language choice, and your answer to the analytics question. This stays on your device and is not shared.
-
-If analytics is switched on and you choose "Allow", PostHog keeps a random visitor ID in your browser's local storage so visits can be counted. If you choose "No thanks", nothing is stored for analytics except your answer.
-
-## If this changes
-
-If we add any other non-essential cookies, we will update this policy first and ask before anything non-essential is set.
-
-> **Being finalised** — A table of each storage item, its purpose, provider and lifetime is being prepared and will be added here.
-
-## Managing storage
-
-You can clear or block cookies and site storage in your browser settings at any time. Clearing it also clears your analytics answer, so the question appears again. Functional storage being unavailable simply means conveniences like demo-resume won't persist.
-
-_Last updated: authoring date shown below. This is a working draft pending review before production use._`,
-  },
-
-  {
-    slug: "disclaimer",
-    title: "Disclaimer",
-    description: "The limits of the information on this website — stated plainly.",
-    updated: AUTHORED,
-    reviewMarkers: 1,
-    body: `We publish guides and explainers to help stone-yard owners run their businesses better. Please read them with these limits in mind.
-
-## General information only
-
-Everything in our guides and pages is **general information**, not professional advice. In particular:
-
-- Our writing on **GST and compliance** is a plain-language explainer, not tax or legal advice. Rates, thresholds, and rules change and depend on your specific situation. Confirm anything you'll rely on with your accountant or a qualified professional.
-- Our writing on **pricing, credit, and business practice** describes approaches and the way the product works — not a guarantee of any financial outcome.
-
-## No guaranteed outcomes
-
-We deliberately avoid inventing figures. Where we describe benefits, we mean the mechanism, not a promised result — the actual effect varies by yard.
-
-## Roadmap and availability
-
-Features described as planned or "on the roadmap" are direction, not commitments. What exists today is what the product does today.
-
-> **Being finalised** — This disclaimer is being reviewed with our lawyer alongside the Terms of Service.
-
-_Last updated: authoring date shown below._`,
+Questions: see the [contact details](/#contact).`,
   },
 
   {
@@ -185,13 +115,12 @@ _Last updated: authoring date shown below._`,
     title: "Cancellation and Refund Policy",
     description:
       "Cancelling a ShilaTeq subscription and getting money back. A draft pending review.",
-    updated: "2026-10-31",
-    reviewMarkers: 2,
+    updated: AUTHORED,
     body: `${ENTITY_NOTE}
 
 ## Cancelling
 
-A yard owner can cancel the subscription at any time by writing to us through the [contact page](/contact). The subscription runs to the end of the period already paid.
+A yard owner can cancel the subscription at any time by writing to us through the [contact details](/#contact). The subscription runs to the end of the period already paid.
 
 ## Your records
 
@@ -201,9 +130,7 @@ Cancelling does not delete a yard's records at once. The owner can still downloa
 
 A payment charged by mistake (twice, or after cancelling) is refunded in full to the original payment method.
 
-> **Being finalised** — Refunds for a part-used period, free-trial terms, how long records stay available after cancelling, and refund timelines are being finalised and will be added here.
-
-_Last updated: authoring date shown below. This is a working draft pending legal review before production use._`,
+> **Being finalised** — Refunds for a part-used period, free-trial terms, how long records stay available after cancelling, and refund timelines are being finalised and will be added here.`,
   },
 ];
 

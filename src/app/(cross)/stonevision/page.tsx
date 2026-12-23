@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { DrawnBand } from "@/components/cross/DrawnBand";
-import { VisionArt } from "@/components/cross/PageArt";
 import { OG_IMAGE } from "../og";
 import { getImageProps } from "next/image";
 import { Contact, waLink } from "@/components/cross/Contact";
+import { LegalLinks } from "@/components/cross/LegalLinks";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import HeroCompare from "./HeroCompare";
 import HowItWorks from "./HowItWorks";
@@ -159,7 +159,7 @@ export default function StoneVisionPage() {
         {/* ---------- Live demo ---------- */}
         <DrawnBand
           id="v-band"
-          art={<VisionArt />}
+          film="vision-loop"
           kicker="In a nutshell"
           title="One photo, and they see it on their floor."
           text="Your buyer sends a photo of their room. StoneVision lays your real slab on that floor, book-matched, so they choose the stone before they visit the yard."
@@ -270,6 +270,7 @@ export default function StoneVisionPage() {
           <span className="sr-only">ShilaTeq</span>
         </span>
         <span>rooms: Unsplash · stones: sample slabs · pictures made by StoneVision</span>
+        <LegalLinks />
         <span>© 2026 ShilaTeq</span>
       </footer>
     </div>
