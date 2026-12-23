@@ -132,7 +132,7 @@ const STEPS = [
     n: "02",
     art: <Cut />,
     title: "It is cut into slabs",
-    text: "Each slab gets its own tag, size and twin.",
+    text: "Each slab gets its own tag and size.",
     href: "/stonex-erp",
     cta: "StoneX ERP",
   },

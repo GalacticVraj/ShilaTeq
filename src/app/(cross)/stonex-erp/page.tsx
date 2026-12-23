@@ -404,11 +404,11 @@ export default function StonexErpPage() {
         <DrawnBand
           id="e-twin"
           film="twin-loop"
-          title="Every stone has a digital twin."
+          title="Any slab photo becomes a digital twin."
           points={[
-            "Its real photo, size and place, on your phone",
-            "Scan the QR tag to open it",
-            "Moved or sold? The twin shows it",
+            "Cropped, straightened, shine removed",
+            "Light and colour fixed, then saved",
+            "Goes to your Showroom and StoneVision",
           ]}
         />
 

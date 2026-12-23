@@ -1777,3 +1777,6 @@
     clip-path: inset(50%);
   }
 }
+.c-x__more {
+  padding: 1rem var(--g) clamp(3rem, 8svh, 5rem);
+}

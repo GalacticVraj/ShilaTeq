@@ -83,7 +83,7 @@
   .x-how__card > :not(.x-how__art, .x-how__n) {
     grid-column: 2;
   }
-  .x-how .x-how__card > * {
+  .x-how .x-how__card > :not(.x-how__link) {
     padding-inline: 0;
   }
   .x-how .x-how__art {
@@ -92,9 +92,6 @@
   .x-how .x-how__n {
     grid-row: 1;
     margin-top: 0.5rem;
-  }
-  .x-how .x-how__link {
-    padding-top: 0.6rem;
   }
 }
 .x-how__card {
@@ -141,10 +138,19 @@
   line-height: 1.55;
 }
 .x-how__link {
-  margin-top: auto;
-  padding-top: 1rem;
+  align-self: flex-start;
+  justify-self: start;
+  margin-top: 0.8rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: var(--color-obsidian);
+  color: var(--color-bone);
+  font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--color-malachite, #0b3a2d);
+}
+.x-how__link:hover {
+  background: var(--color-signal);
+  color: var(--color-obsidian);
 }
 .x-how__link span {
   display: inline-block;
@@ -281,7 +287,7 @@
     transform: scale(1);
   }
 }
-.x-how__card > :not(.x-how__art) {
+.x-how__card > :not(.x-how__art, .x-how__link) {
   padding-inline: 0.5rem;
 }
 

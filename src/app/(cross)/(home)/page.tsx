@@ -6,7 +6,6 @@ import { FilmLoop } from "@/components/cross/FilmLoop";
 import { FilmScenes } from "@/components/cross/FilmScenes";
 import { HowItWorks } from "@/components/cross/HowItWorks";
 import { ChapterRail } from "@/components/cross/ChapterRail";
-import { DrawnBand } from "@/components/cross/DrawnBand";
 import { LegalLinks } from "@/components/cross/LegalLinks";
 import { SiteHeader } from "@/components/cross/SiteHeader";
 import "./chapters.css";
@@ -456,17 +455,6 @@ export default function ChaptersPrototype() {
         {/* ---------- How it works: the three drawn steps ---------- */}
         <HowItWorks />
 
-        <DrawnBand
-          id="c-twin"
-          film="twin-loop"
-          title="Every stone has a digital twin."
-          points={[
-            "Its real photo, size and place, on your phone",
-            "Scan the QR tag to open it",
-            "Moved or sold? The twin shows it",
-          ]}
-        />
-
         {/* ---------- StoneX: a camera over the real screen ---------- */}
         <section id="stonex" className="c-x on-light" aria-labelledby="c-x-title">
           <div className="c-x__open">
@@ -564,6 +552,11 @@ export default function ChaptersPrototype() {
               <li key={m.label}>{m.label}</li>
             ))}
           </ul>
+          <p className="c-x__more">
+            <a href="/stonex-erp" className="x-btn c-more">
+              See everything in StoneX <span aria-hidden="true">→</span>
+            </a>
+          </p>
         </section>
 
         {/* ---------- StoneVision: the slab and its twin lie down as a floor ---------- */}
