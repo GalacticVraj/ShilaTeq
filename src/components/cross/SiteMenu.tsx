@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import "./site-menu.css";
 
-export type MenuGroup = { label: string; links: { href: string; label: string }[] };
+export type MenuGroup = { label: string; links: { href: string; label: string; line?: string }[] };
 
 /**
  * The phone's menu: a button in the top bar and a panel under it. A native
@@ -57,6 +57,7 @@ export function SiteMenu({
                 <li key={l.href}>
                   <a href={l.href} onClick={close}>
                     {l.label}
+                    {l.line && <small>{l.line}</small>}
                   </a>
                 </li>
               ))}

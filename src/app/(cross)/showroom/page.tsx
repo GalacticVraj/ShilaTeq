@@ -149,12 +149,7 @@ export default function ShowroomPage() {
   return (
     <div className="v-page s-page">
       <SiteHeader
-        home={{ href: "/", label: "ShilaTeq home" }}
-        links={[
-          { href: "/stonex-erp", label: "StoneX ERP" },
-          { href: "/stonevision", label: "StoneVision" },
-          { href: "/showroom", label: "Showroom", current: true },
-        ]}
+        here="/showroom"
         more={[
           {
             label: "On this page",

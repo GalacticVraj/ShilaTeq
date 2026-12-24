@@ -81,6 +81,15 @@ export default function CrossLayout({ children }: Readonly<{ children: React.Rea
               "t.finished.finally(function(){c.forEach(function(l){l.remove()})})})",
           }}
         />
+        {/* The next page is fetched as the visitor reaches for its link, so it opens at once. */}
+        <script
+          type="speculationrules"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              prefetch: [{ where: { href_matches: "/*" }, eagerness: "moderate" }],
+            }),
+          }}
+        />
         <a href="#main" className="x-skip">
           Skip to content
         </a>

@@ -17,7 +17,7 @@ export const waLink = (
 export function Contact({ here }: { here?: string }) {
   return (
     <section id="contact" className="x-contact" aria-labelledby="x-contact-title">
-      <PageLinks here={here} />
+      {here !== "/" && <PageLinks here={here} />}
       <div className="x-contact__head">
         <div>
           <h2 id="x-contact-title" className="x-contact__title">

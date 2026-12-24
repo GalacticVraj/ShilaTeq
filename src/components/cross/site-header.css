@@ -1,10 +1,9 @@
 /* The site's top bar (SiteHeader.tsx), the same on every page. Clear over the opening, solid once
-   the page moves, out of the way while you scroll down, back when you scroll up (HeaderScroll).
+   the page moves (HeaderScroll), always in view.
    The same element across pages, so a page change happens under it. */
 .x-top {
   position: fixed;
   transition:
-    transform 0.32s cubic-bezier(0.3, 0.8, 0.25, 1),
     background-color 0.25s ease,
     box-shadow 0.25s ease;
   inset: 0 0 auto;
@@ -68,9 +67,6 @@
   background: rgb(244 241 234 / 0.97);
   box-shadow: 0 1px 0 rgb(17 23 21 / 0.08);
 }
-.x-top[data-hidden] {
-  transform: translateY(-100%);
-}
 .x-top__nav {
   align-items: center;
 }
@@ -80,96 +76,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .x-top {
-    transition: none;
-  }
-}
-
-/* The homepage's chapter guide (ChapterRail.tsx): wide screens only, while a chapter is on screen. */
-.x-rail {
-  display: none;
-}
-@media (min-width: 64rem) {
-  .x-rail {
-    position: fixed;
-    right: 0.375rem;
-    top: 50%;
-    z-index: 15;
-    display: block;
-    transform: translate(12px, -50%);
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s ease;
-  }
-  .x-rail.is-on {
-    transform: translate(0, -50%);
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .x-rail ol {
-    display: grid;
-    gap: 0.25rem;
-    padding: 0.2rem;
-    border-radius: 12px;
-    background: #111715;
-    box-shadow:
-      inset 0 0 0 1px rgb(244 241 234 / 0.12),
-      0 10px 24px -14px rgb(0 0 0 / 0.6);
-    list-style: none;
-  }
-  .x-rail a {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.45rem;
-    border-radius: 10px;
-    color: rgb(244 241 234 / 0.6);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    transition:
-      color 0.2s ease,
-      background-color 0.2s ease;
-  }
-  /* Numbers only, inside the page's margin, so it never covers a title; the names
-     slide out when the pointer or the keyboard is on it. */
-  .x-rail__label {
-    max-width: 0;
-    margin-left: -0.6rem;
-    overflow: hidden;
-    white-space: nowrap;
-    opacity: 0;
-    transition:
-      max-width 0.25s ease,
-      margin-left 0.25s ease,
-      opacity 0.2s ease;
-  }
-  .x-rail:hover .x-rail__label,
-  .x-rail:focus-within .x-rail__label {
-    max-width: 8rem;
-    margin-left: 0;
-    opacity: 1;
-  }
-  .x-rail a:hover {
-    color: #f4f1ea;
-  }
-  .x-rail a[aria-current] {
-    color: #111715;
-    background: #f4f1ea;
-  }
-  .x-rail__n {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-  }
-  .x-rail a[aria-current] .x-rail__n {
-    color: var(--color-signal);
-  }
-}
-@media (min-width: 64rem) and (prefers-reduced-motion: reduce) {
-  .x-rail,
-  .x-rail a,
-  .x-rail__label {
     transition: none;
   }
 }
@@ -228,4 +134,9 @@
 /* Every page's footer leaves the button its corner. */
 footer.x-label {
   padding-right: 5rem;
+}
+
+/* A link to a section stops under the bar, which stays in view. */
+html {
+  scroll-padding-top: 4rem;
 }

@@ -1,8 +1,7 @@
 import { HeaderScroll } from "./HeaderScroll";
 import { SiteMenu, type MenuGroup } from "./SiteMenu";
+import { PRODUCTS } from "./products";
 import "./site-header.css";
-
-type Link = { href: string; label: string; current?: boolean };
 
 /** Where a business already on StoneX signs in (the app). */
 export const APP_LOGIN = "https://live.shilateq.com/login";
@@ -10,25 +9,27 @@ export const APP_LOGIN = "https://live.shilateq.com/login";
 /**
  * The site's top bar, the same on every page: the wordmark, the three products
  * (the page you're on underlined) and, on phones, the menu. It lies over each
- * page's opening and scrolls away; it is the same element across pages (a view
+ * page's opening and stays at the top; it is the same element across pages (a view
  * transition name), so it holds still while the page changes under it. With it comes the
  * back-to-top button, shown once a screen has gone by (HeaderScroll).
  */
 export function SiteHeader({
-  home,
-  links,
+  here,
   more = [],
   demo,
 }: {
-  home: { href: string; label: string };
-  links: Link[];
+  here?: string;
   more?: MenuGroup[];
   demo: string;
 }) {
   return (
     <>
       <header className="x-top on-light">
-        <a href={home.href} className="x-wordmark x-top__mark" aria-label={home.label}>
+        <a
+          href={here === "/" ? "#main" : "/"}
+          className="x-wordmark x-top__mark"
+          aria-label={here === "/" ? "ShilaTeq" : "ShilaTeq home"}
+        >
           <span aria-hidden="true">
             Sh
             <span className="x-wordmark__i">
@@ -38,8 +39,8 @@ export function SiteHeader({
           </span>
         </a>
         <nav aria-label="Products" className="x-top__nav">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} aria-current={l.current ? "page" : undefined}>
+          {PRODUCTS.map((l) => (
+            <a key={l.href} href={l.href} aria-current={l.href === here ? "page" : undefined}>
               {l.label}
             </a>
           ))}
@@ -54,7 +55,10 @@ export function SiteHeader({
           id="x-menu"
           tone="light"
           groups={[
-            { label: "Products", links },
+            {
+              label: "Products",
+              links: here === "/" ? PRODUCTS : [{ href: "/", label: "Home" }, ...PRODUCTS],
+            },
             ...more,
             { label: "Customers", links: [{ href: APP_LOGIN, label: "Log in to StoneX" }] },
           ]}

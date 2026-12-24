@@ -33,15 +33,7 @@ export default async function LegalPage({ params }: Props) {
   if (!doc) notFound();
   return (
     <div className="l-page">
-      <SiteHeader
-        home={{ href: "/", label: "ShilaTeq home" }}
-        links={[
-          { href: "/stonex-erp", label: "StoneX ERP" },
-          { href: "/stonevision", label: "StoneVision" },
-          { href: "/showroom", label: "Showroom" },
-        ]}
-        demo={waLink()}
-      />
+      <SiteHeader demo={waLink()} />
       <main id="main" className="l-main">
         <h1 className="l-title">{doc.title}</h1>
         <p className="x-label l-date">
