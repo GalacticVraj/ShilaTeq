@@ -51,14 +51,15 @@ const FAQ: [string, string][] = [
 // The hero's results, one per demo stone (in DEMO_STONES' order): public/vision-demo/result-hall-*.jpg
 const HERO_RESULT = ["statuarietto", "azul", "black-galaxy", "calacatta-gold"];
 const HERO_SIZES = "(min-width: 64rem) 55vw, 100vw";
-const STORY_SIZES = "(min-width: 64rem) 60vw, 100vw";
+// a wide photo filling a tall frame on phones: nearly twice the screen's width
+const STORY_SIZES = "(min-width: 64rem) 60vw, 190vw";
 // How it works: the slabs on the rack (name, public/stone file, its size); the third is picked.
 const RACK: [string, string, number, number][] = [
-  ["Azul Macaubas", "azul-macaubas", 2048, 1639],
-  ["Black Galaxy", "black-galaxy", 2048, 1113],
+  ["Azul Macaubas", "rack/azul-macaubas", 642, 1210],
+  ["Black Galaxy", "rack/black-galaxy", 588, 1112],
   ["Statuarietto", "statuarietto-slab", 1240, 2214],
-  ["Calacatta Gold", "calacatta-gold", 2048, 767],
-  ["Rockville White", "rockville-white", 1600, 1163],
+  ["Calacatta Gold", "rack/calacatta-gold", 406, 766],
+  ["Rockville White", "rack/rockville-white", 616, 1162],
 ];
 
 /** An image at the sizes it is shown at (Next's optimiser picks the file for each screen). */
