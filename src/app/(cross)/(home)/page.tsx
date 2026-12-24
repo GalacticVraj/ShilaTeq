@@ -294,10 +294,11 @@ export default function ChaptersPrototype() {
           <div className="c-s__hall">
             <ul className="c-s__rack" aria-label="Stone in the showroom (sample photographs)">
               {STONES.map(([file, name], i) => {
+                // The slab's own tall crop (9:17): a wide photo sized by the slab's width came out blurry.
                 const { props: img } = getImageProps({
-                  src: `/stone/${file}.jpg`,
-                  width: 1200,
-                  height: 2100,
+                  src: `/stone/rack/${file}.jpg`,
+                  width: 640,
+                  height: 1210,
                   alt: "",
                   sizes: "(min-width: 40rem) 18vw, 40vw",
                 });
