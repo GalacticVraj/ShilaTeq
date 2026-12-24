@@ -48,7 +48,7 @@ const nextConfig: NextConfig = {
   // can't start a worker from it (the engine's turbopack-worker bootstrap has the same name in every build).
   // Change it again only if a header that a worker script needs changes.
   outputHashSalt: "coep-1",
-  experimental: { globalNotFound: true },
+  experimental: { globalNotFound: true, agentUpgrade: "security" },
   // Resized pictures are kept a month, not four hours: on a quiet site they were being made again for
   // almost every visitor.
   images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 60 * 60 * 24 * 31 },
