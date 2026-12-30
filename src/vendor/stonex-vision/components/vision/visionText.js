@@ -91,28 +91,18 @@ export const VT = {
   notRight: 'Not the right area?',
   shapeOf: (at, of) => `${at} of ${of}`,
   shapeShown: (at, of) => `Shape ${at} of ${of} shown`,
-  // scale: a preview needs no measurement; size and fill are optional ("Adjust appearance")
+  // scale: a preview needs no measurement; size and turning are optional
   previewScale: 'Preview scale',
   entered: 'Scaled to your measurement',
   adjust: 'Size and angle',
-  // where the photo was taken from (session cameraCm): the one thing a photo can't tell, and what sets the stone's size
-  viewpoint: 'Photo taken from',
-  viewpoints: { standing: 'Standing', balcony: 'Balcony', stand: 'Stand or roof', aerial: 'Tower or drone' },
-  viewpointHelp: 'Stones look too big or too small? Choose where the photo was taken from, then fine-tune the size.',
   rotate: 'Rotate',
-  knownLengths: { door: 'Door width, 3 ft', cricket: 'Cricket pitch, 66 ft', goal: 'Football goal, 24 ft' },
-  // how the floor is laid (LayingPanel)
+  moreOptions: 'More options',
+  // how the floor is laid (LayingPanel, laying.js LAYOUTS)
   laying: {
-    title: 'Laying pattern',
-    pieces: 'Pieces', slab: 'Full slabs', feet: (t) => `${t} ft`, own: 'Own size', long: 'Length (ft)', wide: 'Width (ft)',
+    title: 'Floor pattern',
+    names: { slab: 'Full slabs', book: 'Book-match', square: 'Square tiles', diagonal: 'Diagonal tiles', long: 'Long tiles', staggered: 'Staggered tiles' },
+    feet: (t) => `${t} ft`,
     tooBig: 'This tile is bigger than the slab, so full slabs are shown.',
-    pattern: 'Pattern', patterns: { straight: 'Straight', brick: 'Brick', diagonal: 'Diagonal' },
-    veins: 'Veins', veinWords: { auto: 'Auto', natural: 'Mixed', same: 'One way', book: 'Book-match' },
-    autoNote: (same) => (same ? 'This stone has clear veins, so they run one way.' : 'This stone has no strong direction, so the pieces are mixed.'),
-    bookNote: 'Every second slab is mirrored, like an open book. A design idea: ask the yard which slabs can be matched.',
-    joint: 'Joint lines', joints: { match: 'Natural', light: 'Light', dark: 'Dark' },
-    border: 'Border', borders: { none: 'None', stone: 'Same stone', dark: 'Dark strip' },
-    noWalls: 'No wall edge can be seen in this photo, so there is no border to draw.',
   },
   design: {
     tiles: (size) => `Design preview: ${size} ft tiles cut from this stone's own slab photos. The final pieces may differ.`,

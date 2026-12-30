@@ -12,7 +12,7 @@ import { createFloorSurface, floorFromQuad, withReferenceLength, withApproximate
 import { DEFAULT_JOINT_MM } from './layout.js'
 import { classifySlabs, orderSlabs, planFloor, sampleFloor, layerSize, fromFrame, slabNumber } from './floorPlan.js'
 import { exposureFor } from './lighting.js'
-import { DEFAULT_LAYING, JOINTS, BORDER_CM, fillOf, veinsFor, borderRect } from './laying.js'
+import { layoutOf, fillOf, veinsFor } from './laying.js'
 import { photoHeadOfFile, focalPixels } from './exif.js'
 import { imageFileToCanvas } from '../../utils/image.js'
 import { segmenterForTier, segmenterLicensed, nextTier, SEGMENTERS, RENDER_MAX_EDGE, ANALYSIS_MAX_EDGE, PHOTO_LIMITS } from './config.js'
@@ -52,10 +52,8 @@ const INITIAL = Object.freeze({
   // the customer's optional "stone size" (Adjust appearance) for the estimated scale: 1 = the default
   // estimate, 2 = stone drawn twice as large; a measurement replaces it
   stoneSize: 1,
-  // where the photo was taken from: the camera's height (cm) the estimated scale assumes (laying.js VIEWPOINTS)
-  cameraCm: DEFAULT_CAMERA_HEIGHT_CM,
   angle: 0, // the stone turned by hand, in degrees, on top of the room's own direction
-  laying: DEFAULT_LAYING, // whole slabs or tiles, the pattern, the veins, the joints, a border
+  laying: 'slab', // how the floor is laid: one of laying.js LAYOUTS
   // the floor was found without a tap (findFloor): the screen says so, with how to put it right
   autoFound: false,
   timings: {}, warnings: [], error: null, pendingTap: false,
@@ -412,7 +410,7 @@ export class VisionSession {
       // url: the compare view's picture of this photo, made while the model works (#photoUrl)
       photo: { url: null, width: canvas.width, height: canvas.height, lens: head.lens, focalPx, focalSource: focalPx ? 'exif' : 'default', format: head.format, file },
       mask: null, surface: null, geometry: null, manualGeometry: false, reference: null, plan: null, lighting: null, pendingTap: false, floorCheck: null,
-      stoneSize: 1, cameraCm: DEFAULT_CAMERA_HEIGHT_CM, angle: 0, autoFound: false, // another room, another estimate
+      stoneSize: 1, angle: 0, autoFound: false, // another room, another estimate
       view: this.state.stone ? 'after' : 'selection',
       timings: { ...this.state.timings, photoDecodeMs: Math.round(tDecoded - t0), photoShownMs: Math.round(now() - t0) },
     })
@@ -937,13 +935,10 @@ export class VisionSession {
     this.#render()
   }
 
-  /** The estimated scale's camera height: where the photo was taken from, and the customer's stone size. */
-  #estimateCm() { return this.state.cameraCm / this.state.stoneSize }
-
   /** The customer's measurement if there is one, else their stone size on the estimated scale. */
   #withReference(surface) {
     const ref = this.state.reference
-    if (!ref) return this.#estimateCm() === DEFAULT_CAMERA_HEIGHT_CM ? surface : withApproximateScale(surface, this.#estimateCm())
+    if (!ref) return this.state.stoneSize === 1 ? surface : withApproximateScale(surface, DEFAULT_CAMERA_HEIGHT_CM / this.state.stoneSize)
     try { return withReferenceLength(surface, ref.p1, ref.p2, ref.lengthCm) } catch { return surface }
   }
 
@@ -968,31 +963,26 @@ export class VisionSession {
     }
     // the layout frame: centred on the floor point in front of the camera, along the room
     const front = imageToFloor(surface, surface.width / 2, 0.8 * surface.height) || imageToFloor(surface, surface.width / 2, surface.height - 1) || [0, 150]
-    const { laying } = this.state
-    const veins = veinsFor(laying.veins, { veining: this.state.stone.veining, veined: this.stoneVeined })
-    const preview = !!laying.tile || veins === 'book' // cut or mirrored: a design preview, no whole real slabs
-    const room = -(surface.yaw || 0) + (this.state.angle * Math.PI) / 180 // the room's direction, as the customer set it
-    const angle = room + (this.state.turn ? Math.PI / 2 : 0) + (laying.pattern === 'diagonal' ? Math.PI / 4 : 0)
+    const layout = layoutOf(this.state.laying)
+    const veins = layout.book ? 'book' : veinsFor({ veining: this.state.stone.veining, veined: this.stoneVeined })
+    const preview = !!layout.tile || !!layout.book // cut or mirrored: a design preview, no whole real slabs
+    const angle = -(surface.yaw || 0) + (this.state.angle * Math.PI) / 180 + (this.state.turn ? Math.PI / 2 : 0) + (layout.diagonal ? Math.PI / 4 : 0)
     const frame = { origin: front, angle, cos: Math.cos(angle), sin: Math.sin(angle) }
     const floor = sampleFloor(surface, m.alpha, m.width, m.height, frame, { step: 6 })
     let plan = null
     try {
       plan = planFloor({ slabs: this.slabSet.ordered, featuredId: this.state.stone.slabId, floor,
         // a preview needs only a few slabs' photos to cut from (each is a download)
-        maxSlabs: veins === 'book' ? 1 : preview ? PREVIEW_SLABS : MAX_SLABS,
-        uniform: this.state.fill || preview, brick: laying.pattern === 'brick' && veins !== 'book' })
+        maxSlabs: layout.book ? 1 : preview ? PREVIEW_SLABS : MAX_SLABS,
+        uniform: this.state.fill || preview })
     } catch (err) {
       // a slab shape no plan can use (e.g. a twin far from a slab's proportions): say so, draw nothing wrong
       this.#set({ error: { code: 'PLAN_FAILED', cause: err.code || null, message: String(err.message) } })
     }
-    this.planRaw = plan ? { ...plan, frame, veins, preview } : null
+    this.planRaw = plan ? { ...plan, frame, veins, preview, layout } : null
     this.planGen++
     r.setGeometry({ hinv: surface.Hinv })
-    r.setFrame({ origin: frame.origin, cos: frame.cos, sin: frame.sin, jointCm: (laying.tile ? TILE_JOINT_MM : this.state.jointMm) / 10, jointTone: JOINTS[laying.joint] ?? -1 })
-    const walls = laying.border !== 'none' && plan ? { origin: front, cos: Math.cos(room), sin: Math.sin(room) } : null
-    const edges = walls && borderRect({ hinv: surface.Hinv, alpha: m.alpha, mw: m.width, mh: m.height, width: surface.width, height: surface.height, frame: walls })
-    this.border = laying.border === 'none' ? null : edges ? 'drawn' : 'no-walls'
-    r.setBorder(edges ? { rect: edges, cos: walls.cos, sin: walls.sin, widthCm: BORDER_CM, dark: laying.border === 'dark' } : null)
+    r.setFrame({ origin: frame.origin, cos: frame.cos, sin: frame.sin, jointCm: (layout.tile ? TILE_JOINT_MM : this.state.jointMm) / 10 })
     if (!plan) { r.setPlacements([]); this.#set({ plan: null }); return }
     this.#assignLayers(plan.placements.filter((p) => p.inView))
     this.#bindPlacements()
@@ -1050,7 +1040,7 @@ export class VisionSession {
     const vis = (this.planRaw?.placements || []).filter((p) => p.inView && L?.layers.has(p.slabId))
     this.renderer.setPlacements(vis.map((p) => ({ slabId: p.slabId, rect: p.rect, uv: p.uv, layer: L.layers.get(p.slabId) })))
     const raw = this.planRaw
-    const fill = this.state.fill || raw?.preview ? fillOf(vis, { ...this.state.laying, veins: raw?.veins }) : null
+    const fill = this.state.fill || raw?.preview ? fillOf(vis, { ...raw?.layout, veins: raw?.veins }) : null
     this.fill = fill
     this.renderer.setFill(fill)
   }
@@ -1074,10 +1064,10 @@ export class VisionSession {
         frame: { origin: p.frame.origin, angle: p.frame.angle }, depthCm: Math.round(p.depthCm * 10) / 10,
         orderSource: this.slabSet?.orderSource || null, exactSizes: p.exactSizes,
         scale: surface?.scale?.mode === SCALE_MODES.entered && p.exactSizes ? 'entered' : 'approximate',
-        veins: p.veins, border: this.border || null,
+        veins: p.veins,
         // a design preview: tiles cut from the slabs' photos (their size), or book-match; null = whole real slabs
-        design: p.preview && this.fill?.only ? { tile: this.fill.tile ? this.state.laying.tile : null, book: p.veins === 'book' } : null,
-        tileTooBig: !!this.state.laying.tile && !!this.fill && !this.fill.tile,
+        design: p.preview && this.fill?.only ? { tile: this.fill.tile ? p.layout.tile : null, book: !!p.layout.book } : null,
+        tileTooBig: !!p.layout.tile && !!this.fill && !this.fill.tile,
         tiles: this.fill?.tile ? Math.ceil(p.coverage.floorCm2 / (this.fill.tile[0] * this.fill.tile[1])) : null,
         coverage: p.coverage, placements, phantoms: p.phantoms.length, loaded: placements.filter((q) => q.loaded).length,
         // floor the real slabs don't reach is drawn as their repeats (the screen says it is a preview)
@@ -1313,7 +1303,7 @@ export class VisionSession {
     return this.#serial(async () => {
       this.#set({ reference: null })
       if (this.state.surface) {
-        this.#set({ surface: withApproximateScale(this.state.surface, this.#estimateCm()) })
+        this.#set({ surface: withApproximateScale(this.state.surface, DEFAULT_CAMERA_HEIGHT_CM / this.state.stoneSize) })
         this.#applyAll()
         this.#render()
       }
@@ -1326,19 +1316,10 @@ export class VisionSession {
    * customer has measured (the measurement is the scale).
    */
   setStoneSize(k) {
-    return this.#rescale({ stoneSize: Math.min(4, Math.max(0.25, Number(k) || 1)) })
-  }
-
-  /** Where the photo was taken from (cm above the floor): a balcony or a stand shows the floor from much higher up. */
-  setViewpoint(cm) {
-    return this.#rescale({ cameraCm: Math.min(20000, Math.max(20, Number(cm) || DEFAULT_CAMERA_HEIGHT_CM)), stoneSize: 1 })
-  }
-
-  #rescale(patch) {
     return this.#serial(async () => {
-      this.#set(patch)
+      this.#set({ stoneSize: Math.min(4, Math.max(0.25, Number(k) || 1)) })
       if (this.state.surface && !this.state.reference) {
-        this.#set({ surface: withApproximateScale(this.state.surface, this.#estimateCm()) })
+        this.#set({ surface: withApproximateScale(this.state.surface, DEFAULT_CAMERA_HEIGHT_CM / this.state.stoneSize) })
         this.#applyAll()
         this.#render()
       }
@@ -1346,9 +1327,9 @@ export class VisionSession {
     })
   }
 
-  /** How the floor is laid: any of { tile, pattern, veins, joint, border } (laying.js). */
-  setLaying(patch) {
-    this.setLook({ laying: { ...this.state.laying, ...patch } })
+  /** How the floor is laid: a layout's id (laying.js LAYOUTS). */
+  setLaying(id) {
+    this.setLook({ laying: layoutOf(id).id })
   }
 
   /** Adjust appearance → fill the whole floor with repeats of the real slabs (on), or only the real slabs. */

@@ -6,11 +6,11 @@
 // thin joints at the slab's edges → the room's own light (linear) → blend over the untouched photo
 // through the feathered mask, so anything not in the mask (furniture, people, walls) stays exactly
 // as photographed. Floor that no photographed slab covers is, by default, the same real slabs repeated
-// (u_fillCount > 0) in cells: whole slabs or tiles cut from them (u_tile), straight or offset by half a cell in every
-// other course (u_fillShift), each showing one of the placed slabs' own twins at its own scale — cropped, never
-// stretched. How the veins run (u_vein): 0 mixed (cells turned 180°, tiles cut from anywhere on the slab), 1 one way
-// (tiles stay in the order they were cut, so a vein runs on), 2 book-match (every second slab mirrored: a design
-// preview). u_fillOnly: cells everywhere, no whole real slabs. laying.js cellAt() mirrors this arithmetic.
+// (u_fillCount > 0) in cells: whole slabs or tiles cut from them (u_tile), straight or staggered in every other
+// course (u_fillShift), each showing one of the placed slabs' own twins at its own scale — cropped, never
+// stretched. Every second slab is turned half round. Tiles (u_vein): 0 mixed, cut from anywhere on the slab, never the same
+// piece side by side; 1 one way, in the order they were cut, so a vein runs on. 2 = book-match (every second slab
+// mirrored: a design preview). u_fillOnly: cells everywhere, no whole real slabs. laying.js cellAt() mirrors this arithmetic.
 // It is a preview of the stone, said so on screen; with the fill off that floor keeps the room's own
 // floor (the developer layout view stripes it either way). Derivatives are taken at the top level.
 
@@ -47,10 +47,6 @@ uniform vec2 u_fit;              // tiles one slab gives, along and across
 uniform float u_fillShift;       // every other course moved by this share of a cell
 uniform int u_vein;              // 0 mixed, 1 one way, 2 book-match
 uniform int u_fillOnly;          // 1 = cells everywhere
-uniform vec4 u_border;           // the floor's edges in the room's frame (cm); a side without a wall is far away
-uniform vec2 u_borderRot;        // the room's frame direction
-uniform vec2 u_borderBand;       // border width (cm; 0 = none); 1 = plain dark stone
-uniform float u_jointTone;       // the joint's own tone (linear); < 0 = the stone, darkened
 uniform float u_joint;           // joint width (cm)
 uniform float u_jointDark;       // how dark a joint reads (0–1)
 uniform float u_inset;           // share of each slab edge hidden under the joint (twin edge artefacts)
@@ -96,8 +92,6 @@ void main() {
   vec2 d = f - u_origin;
   vec2 g = vec2(u_rot.x * d.x + u_rot.y * d.y, -u_rot.y * d.x + u_rot.x * d.y);
   vec2 dgx = dFdx(g), dgy = dFdy(g); // the pixel's footprint on the floor (top level)
-  vec2 rm = vec2(u_borderRot.x * d.x + u_borderRot.y * d.y, -u_borderRot.y * d.x + u_borderRot.x * d.y);
-  vec2 drx = dFdx(rm), dry = dFdy(rm);
 
   // which real slab covers this floor point
   int hit = -1;
@@ -124,12 +118,24 @@ void main() {
     vec2 cell = vec2(cx, cy);
     vec2 slab = floor(cell / fit);
     vec2 part = cell - slab * fit;
-    if (u_vein == 0) {
-      turned = tiled ? cellHash(cell, 3u) > 0.5 : mod(cx + cy, 2.0) > 0.5;
-      part = tiled ? floor(vec2(cellHash(cell, 1u), cellHash(cell, 2u)) * fit) : part;
+    // every second slab (with the tiles cut from it, in order) is turned half round: the veins still run the same way,
+    // and no slab lies beside its own copy
+    vec2 mirror = u_vein == 2 ? mod(slab, 2.0) : vec2(mod(slab.x + slab.y, 2.0));
+    if (tiled && u_vein == 0) {
+      float parts = fit.x * fit.y, pick = mod(cx + 2.0 * cy, 4.0); // tiles that touch are always of different sets …
+      float k = 0.0;
+      if (parts > 3.5) { // … so of different pieces
+        k = pick + 4.0 * floor(cellHash(cell, 1u) * (floor((parts - 0.5 - pick) / 4.0) + 1.0));
+        turned = cellHash(cell, 3u) > 0.5;
+      } else if (parts > 1.5) { // few pieces: a set is a piece and its turn
+        turned = pick > parts - 0.5;
+        k = turned ? pick - parts : pick;
+      } else turned = mod(cx + cy, 2.0) > 0.5;
+      float py = floor((k + 0.5) / fit.x);
+      part = vec2(k - py * fit.x, py);
       slab = cell;
+      mirror = vec2(0.0);
     }
-    vec2 mirror = u_vein == 2 ? mod(slab, 2.0) : vec2(0.0);
     // which slab: x + 2·y (mod n) — side by side always differ, and with three or more slabs a cell also differs
     // from those in the course before
     int row = u_fillRow[min(int(mod(slab.x + 2.0 * slab.y, float(u_fillCount))), u_fillCount - 1)];
@@ -155,26 +161,6 @@ void main() {
     vec2 l = filled ? pos / own : (g - R.xy) / sz;
     sz = filled ? own : sz;
     vec2 dx = dgx * way, dy = dgy * way;
-    bool plain = false;
-    // the border along the walls: the same stone turned along them (mitred corners), or a plain dark strip
-    vec2 lowSide = rm - u_border.xy, highSide = u_border.zw - rm;
-    vec2 wall = min(lowSide, highSide);
-    float bd = min(wall.x, wall.y);
-    if (u_borderBand.x > 0.0 && bd < u_borderBand.x) {
-      bool alongY = wall.x < wall.y;
-      int row = u_fillCount > 0 ? u_fillRow[0] : max(hit, 0);
-      A = u_uvA[row]; B = u_uvB[row];
-      sz = u_rect[row].zw - u_rect[row].xy;
-      float run = alongY ? rm.y : rm.x;
-      l = vec2(mod(run, sz.x), mod(bd + 0.5 * sz.y, sz.y)) / sz;
-      dx = alongY ? drx.yx : drx; dy = alongY ? dry.yx : dry;
-      vec2 bf = max(abs(drx) + abs(dry), vec2(1e-4));
-      float across = alongY ? bf.x : bf.y, along = alongY ? bf.y : bf.x;
-      float seam = min(mod(run, sz.x), sz.x - mod(run, sz.x));
-      joint = max(jointCover(u_borderBand.x - bd, across, 99.0), jointCover(seam, along, 99.0));
-      if (max(wall.x, wall.y) < u_borderBand.x) joint = max(joint, jointCover(abs(wall.x - wall.y) * 0.7071, 0.7071 * (bf.x + bf.y), 99.0));
-      plain = u_borderBand.y > 0.5;
-    }
     vec2 tuv = A.xy + l.x * A.zw + l.y * B.xy;
     vec2 gx = (dx.x / sz.x) * A.zw + (dx.y / sz.y) * B.xy;
     vec2 gy = (dy.x / sz.x) * A.zw + (dy.y / sz.y) * B.xy;
@@ -184,8 +170,7 @@ void main() {
     float k = 1.0 - 2.0 * u_inset;
     // that slab's own twin; a neutral grey for the moment its picture is still loading
     stone = B.w > 0.5 ? textureGrad(u_slabs, vec3(u_inset + tuv * k, B.z), gx * k, gy * k).rgb : vec3(0.42);
-    if (plain) stone = vec3(0.014, 0.014, 0.015);
-    stone = u_jointTone < 0.0 ? stone * (1.0 - u_jointDark * joint) : mix(stone, vec3(u_jointTone), 0.85 * joint);
+    stone *= 1.0 - u_jointDark * joint;
   }
   vec3 lit = stone * u_exposure * mix(1.0, s, u_shadeMix);
   // where the room's light is stronger than the picture can hold (sun on a polished floor), the stone brightens towards

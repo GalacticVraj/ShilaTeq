@@ -1,7 +1,7 @@
 {
   "upstream": {
     "repo": "GalacticVraj/stonevl",
-    "commit": "9fe380c93e803ba5f71d81309526c210997ffd25"
+    "commit": "c2ea5a9df185936934ce3346b841093c295a4bfe"
   },
   "edits": [
     "lib/vision/config.js",
@@ -10,25 +10,25 @@
     "lib/visualizer/twin.js"
   ],
   "files": {
-    "components/vision/visionText.js": "fdb86185aad275efdd0071389d3f71b1ee76a75b00067e0a1c344e73b4d4fd67",
+    "components/vision/visionText.js": "9550ee0bec7b50e898159191c698578b544a1ba647ee66d2b4985d9715602a60",
     "lib/vision/capabilities.js": "4696f3a15f9109f179d2066e03ce593746387eb9af14f45c66b3eaf1042e28dd",
     "lib/vision/client.js": "2ad3f2214601ba02c2c0e075cc5bb82ef59a9c6b526da9a845e137e3dffe22c8",
     "lib/vision/config.js": "d0c7dce7e223850eb2c7f26e9219df7d8680d4bebb06cbd3a30830f5feb29a1e",
     "lib/vision/core.js": "81867461512c01ef4e976ed457fba8760c2221e84ceea20a67eedc59a5362035",
     "lib/vision/exif.js": "cd1be62ef9f7d3e9a66a9272a188628e09b4b72bc121029a3d21b502d990715e",
     "lib/vision/floorDepth.js": "e9ca297833a87aba3e7adfa560372ea4719b372290cbc926ce6534991298162b",
-    "lib/vision/floorPlan.js": "d26f75215de027bcdf82206ac35253108c5cf16cc0332be4f84f27b0b1dfb71d",
+    "lib/vision/floorPlan.js": "0f52056cd2e0ab6a0901acd536aff9b821728ebe7171ea386af1be8b9a578d89",
     "lib/vision/geometry/camera.js": "25dfa138877ac8f8b46adc4e6414a139af72561f9bfba0d05e6064ccb982dfd3",
     "lib/vision/geometry/floor.js": "9080ee70add1454523dd366be35be6edee437b19e9a94e55f32ee2e847536988",
     "lib/vision/geometry/lines.js": "e68aaf3517f3f54b9f42724e1b6f3d8c604217bf1e0b9300748dcf07f21ff7bb",
     "lib/vision/geometry/vanishing.js": "8744efbffbb525bb11950699864abc3f95963b3fd682b907b502ccaa38f54c37",
     "lib/vision/image.js": "3db60c029efe0f31f32a66901e93b87173ea6e32ba5db69699fa86239751f14c",
-    "lib/vision/laying.js": "3a77e8916d54a14cf8223802c4b40e79398cd7ea63fec1597347adb3057c62b7",
+    "lib/vision/laying.js": "b48e7d0795d5c8083c25d351c8323ae3ff740615c2f3db8b20f2a094feb9470a",
     "lib/vision/layout.js": "93f33632856783485aaff7600938cd7c7c5bf4cc52bb0557438e9de621b2a005",
     "lib/vision/lighting.js": "2da848fc7999be3c516875284fe3f2d596c5e42454d3afd133f40596bcccca4d",
     "lib/vision/mask.js": "4ba506cdee2fd2ce544d47a587781aec615d5119610bb12741e6bbbbe3df87bd",
-    "lib/vision/renderer/VisionRenderer.js": "0d9775d7403a1e4bbe19656d7e3e10b66958a39cc0d9996f1eff731903cc8def",
-    "lib/vision/renderer/shaders.js": "ff3018719ec4d1b052c32da99a71eb88bfed4b186f4d4e143ce720cc3b54af94",
+    "lib/vision/renderer/VisionRenderer.js": "13702b8c61ffd0b4268d2521bae0e6ce6040ad83c5f6ae13a60deda6f46822a7",
+    "lib/vision/renderer/shaders.js": "0034efb9d59450a227b1921d0e47262929d00a0dcbf66ea2a5cda797120234a2",
     "lib/vision/segment/assets.js": "fc81d0d0414336bd24dc9391381f9bc77ea5a0fcd72d0068e9ffc532047e06da",
     "lib/vision/segment/magicTouch.js": "577e620a6ec88b8b2ee9e55224321a7886b08b7e59fc284ef091b9d50767099d",
     "lib/vision/segment/models.json": "a32eafc8a349826e9dc8574f01da0b998d312984b7414c09ccad4dfb60dabac8",
@@ -36,7 +36,7 @@
     "lib/vision/segment/regionGrow.js": "b5a7b10717d572623aec7feaeb21a74c479ba6df3c7783622d49a0db59a1325f",
     "lib/vision/segment/sam.js": "d1d8aef1623681b09c7745bd3f54ed24bae515f253a15df74c0cdb369b645757",
     "lib/vision/segment/samOrt.js": "0f0e7a81b4b27008e1acc8619455a03e05ae11ecffe1579fa1153930717b55c2",
-    "lib/vision/session.js": "52baac80a5aad2050b33a28cfb152578c0fc20b824d33633c87cb0dba88fb8df",
+    "lib/vision/session.js": "b127b2a3c2e9541caec78779a38fd59b4efecbc0ee10c4b41b1edc8dc04026a4",
     "lib/vision/stroke.js": "74a897c4e938b4110c91bf908ddebeb565997d6eccbe0c79c8220799d5cb3421",
     "lib/vision/vision.worker.js": "8d762065ab351d7868b4120f3c65fa54889b6981a98734b00fc02214650d3ab6",
     "lib/visualizer/engine.js": "2cf7dbf622563c750b1629c98a9f3ba65fc651ee53d9eed8b243d284a8efe293",

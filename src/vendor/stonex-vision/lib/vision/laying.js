@@ -1,38 +1,23 @@
-// How the floor is laid: whole slabs or tiles cut from them, the pattern, how the veins run, a border, the joints —
-// and where the photo was taken from (a photo from a balcony or a stadium stand shows a floor much further down than a
-// phone held in a room). Pure: the shader does the same arithmetic per pixel; cellAt() mirrors it for the tests.
+// How the floor is laid: one of the layouts yards and tilers really use. Whole slabs, or tiles cut from them. Everything
+// else follows from the stone and the layout: which way the veins run, the stagger, the joints. Pure: the shader does the
+// same arithmetic per pixel; cellAt() mirrors it for the tests.
 //
 // What is real and what is a design preview:
-//  • whole slabs, veins 'natural' or 'same': the block's real slabs are laid first, the rest repeats them;
+//  • whole slabs: the block's real slabs are laid first, the rest repeats them;
 //  • tiles, and 'book' (every second slab mirrored, as an opened book): a DESIGN PREVIEW cut from the slabs' own
 //    photos — the screen and the saved picture say so.
 import { FT_TO_CM } from './layout.js'
 
-export const TILES = Object.freeze([['1 × 1', 1, 1], ['2 × 2', 2, 2], ['2 × 4', 4, 2], ['4 × 4', 4, 4]]
-  .map(([label, l, w]) => Object.freeze({ label, lengthFt: l, widthFt: w })))
-export const PATTERNS = Object.freeze(['straight', 'brick', 'diagonal'])
-export const VEINS = Object.freeze(['auto', 'natural', 'same', 'book'])
-export const JOINTS = Object.freeze({ match: -1, light: 0.55, dark: 0.02 }) // the joint's own tone (linear); -1 = the stone, darkened
-export const BORDERS = Object.freeze(['none', 'stone', 'dark'])
-export const BORDER_CM = 20
-export const DEFAULT_LAYING = Object.freeze({ tile: null, pattern: 'straight', veins: 'auto', joint: 'match', border: 'none' })
+const SQUARE = Object.freeze({ label: '2 × 2', lengthFt: 2, widthFt: 2 })
+const LONG = Object.freeze({ label: '2 × 4', lengthFt: 4, widthFt: 2 })
 
-/** Where the photo was taken from: the camera's height above the floor (cm). The first is the estimate's own default. */
-export const VIEWPOINTS = Object.freeze([['standing', 145], ['balcony', 450], ['stand', 1200], ['aerial', 4000]]
-  .map(([id, cm]) => Object.freeze({ id, cm })))
-
-/** Lengths people know without a tape, for "Set exact size" (feet): a door's width, a cricket pitch, a football goal. */
-export const KNOWN_LENGTHS = Object.freeze([['door', 3], ['cricket', 66], ['goal', 24]].map(([id, ft]) => Object.freeze({ id, ft })))
-
-const TILE_LIMIT_FT = Object.freeze({ min: 0.25, max: 12 })
-
-/** A customer's own tile size (feet), long side first, or null when it is no tile. */
-export function customTile(a, b) {
-  const v = [Number(a), Number(b)]
-  if (!v.every((x) => x >= TILE_LIMIT_FT.min && x <= TILE_LIMIT_FT.max)) return null
-  const l = Math.max(...v), w = Math.min(...v)
-  return { label: `${+l.toFixed(2)} × ${+w.toFixed(2)}`, lengthFt: l, widthFt: w }
-}
+/** The layouts offered, in the order shown. Long tiles are staggered by a third, as they are laid (at half, a long tile's middle meets its neighbours' ends and any bow shows). */
+export const LAYOUTS = Object.freeze([
+  { id: 'slab', tile: null }, { id: 'book', tile: null, book: true },
+  { id: 'square', tile: SQUARE }, { id: 'diagonal', tile: SQUARE, diagonal: true },
+  { id: 'long', tile: LONG }, { id: 'staggered', tile: LONG, shift: 1 / 3 },
+].map(Object.freeze))
+export const layoutOf = (id) => LAYOUTS.find((l) => l.id === id) || LAYOUTS[0]
 
 /** How many whole tiles one slab (cm) gives along its length and width: [n, m]; 0 = the tile is bigger than the slab. */
 export function tilesPerSlab(tile, size) {
@@ -40,11 +25,10 @@ export function tilesPerSlab(tile, size) {
 }
 
 /**
- * 'auto' decided: what the yard recorded about the stone's veins first, else what its photo shows (`veined`,
- * lighting.js veinStrength). A veined stone runs one way across the floor; a plain or speckled one is mixed.
+ * Which way a stone's tiles are laid: what the yard recorded about its veins first, else what its photo shows (`veined`,
+ * lighting.js veinStrength). A veined stone runs one way across the floor ('same'); a plain or speckled one is mixed.
  */
-export function veinsFor(choice, { veining = null, veined = false } = {}) {
-  if (choice !== 'auto' && VEINS.includes(choice)) return choice
+export function veinsFor({ veining = null, veined = false } = {}) {
   const t = String(veining || '').trim()
   if (/heav|strong|bold|medium|moderate|dramatic/i.test(t)) return 'same'
   if (/none|no |plain|light|fine|subtle|minimal/i.test(`${t} `) && t) return 'natural'
@@ -67,7 +51,7 @@ const mod = (a, n) => ((a % n) + n) % n
  *  tile  a tile's size (cm) and `fit`, how many of them a slab gives; null = whole slabs
  * null when nothing is placed.
  */
-export function fillOf(placements, { tile = null, pattern = 'straight', veins = 'natural' } = {}) {
+export function fillOf(placements, { tile = null, shift = 0, veins = 'natural' } = {}) {
   const at = Math.max(0, placements.findIndex((p) => p.featured))
   const a = placements[at]
   if (!a) return null
@@ -80,7 +64,7 @@ export function fillOf(placements, { tile = null, pattern = 'straight', veins = 
   const cut = !!fit && fit[0] > 0 && fit[1] > 0 // a tile bigger than the slab can't be cut from it: whole slabs
   return {
     rows, origin: [a.rect[0], a.rect[1]], size, veins,
-    shift: pattern === 'brick' && !book ? 0.5 : 0, // mirrored slabs meet edge to edge: never offset
+    shift: cut ? shift : 0,
     tile: cut ? [tile.lengthFt * FT_TO_CM, tile.widthFt * FT_TO_CM] : null, fit: cut ? fit : null,
     only: book || cut,
   }
@@ -99,46 +83,24 @@ export function cellAt(fill, gx, gy) {
   let slab = [Math.floor(cx / fit[0]), Math.floor(cy / fit[1])]
   let part = [cx - slab[0] * fit[0], cy - slab[1] * fit[1]]
   let turned = false
-  if (fill.veins === 'natural') {
-    turned = fill.tile ? cellHash(cx, cy, 3) > 0.5 : mod(cx + cy, 2) > 0.5
-    if (fill.tile) { part = [Math.floor(cellHash(cx, cy, 1) * fit[0]), Math.floor(cellHash(cx, cy, 2) * fit[1])]; slab = [cx, cy] }
+  // every second slab (with the tiles cut from it, in order) is turned half round: the veins still run the same way, and
+  // no slab lies beside its own copy
+  const half = mod(slab[0] + slab[1], 2)
+  let mirror = fill.veins === 'book' ? [mod(slab[0], 2), mod(slab[1], 2)] : [half, half]
+  if (fill.tile && fill.veins === 'natural') {
+    const parts = fit[0] * fit[1], set = mod(cx + 2 * cy, 4) // tiles that touch are always of different sets …
+    let k = 0
+    if (parts > 3) { k = set + 4 * Math.floor(cellHash(cx, cy, 1) * (Math.floor((parts - 1 - set) / 4) + 1)); turned = cellHash(cx, cy, 3) > 0.5 } // … so of different pieces
+    else if (parts > 1) { k = set % parts; turned = set >= parts } // few pieces: a set is a piece and its turn
+    else turned = mod(cx + cy, 2) > 0.5
+    part = [k % fit[0], Math.floor(k / fit[0])]
+    slab = [cx, cy]
+    mirror = [0, 0]
   }
-  const mirror = fill.veins === 'book' ? [mod(slab[0], 2), mod(slab[1], 2)] : [0, 0]
   const used = [fit[0] * C[0], fit[1] * C[1]]
   const p = [qx - x0, qy - y0].map((v, i) => {
     const t = part[i] * C[i] + (turned ? C[i] - v : v)
     return mirror[i] ? used[i] - t : t
   })
   return { cell: [cx, cy], rect: [fill.origin[0] + x0, fill.origin[1] + y0, fill.origin[0] + x0 + C[0], fill.origin[1] + y0 + C[1]], row: fill.rows[mod(slab[0] + 2 * slab[1], n)], turned, mirror, pos: p }
-}
-
-const FAR = 1e7 // a side with no wall in the photo: no border there
-
-/**
- * Where a border runs: the floor's own edges in the room's frame [x0, y0, x1, y1] (cm). A side whose far samples lie on the
- * PHOTO's edge isn't a wall — the floor goes on out of the picture — and gets no border (±FAR). null = no side is a wall.
- * @param {{ hinv: number[], alpha, mw, mh, width, height, frame }} p
- */
-export function borderRect({ hinv, alpha, mw, mh, width, height, frame, step = 4 }) {
-  const pts = []
-  for (let y = step >> 1; y < mh; y += step) {
-    for (let x = step >> 1; x < mw; x += step) {
-      if (alpha[y * mw + x] < 128) continue
-      const X = ((x + 0.5) * width) / mw, Y = ((y + 0.5) * height) / mh
-      const w = hinv[6] * X + hinv[7] * Y + hinv[8]
-      if (!(w > 0)) continue
-      const dx = (hinv[0] * X + hinv[1] * Y + hinv[2]) / w - frame.origin[0], dy = (hinv[3] * X + hinv[4] * Y + hinv[5]) / w - frame.origin[1]
-      const rim = Math.min(x / mw, 1 - x / mw, y / mh, 1 - y / mh) < 0.025
-      pts.push([frame.cos * dx + frame.sin * dy, -frame.sin * dx + frame.cos * dy, rim])
-    }
-  }
-  if (pts.length < 50) return null
-  const side = (axis, sign) => {
-    const s = [...pts].sort((a, b) => sign * (b[axis] - a[axis])) // the outermost first
-    const lead = s.slice(0, Math.max(8, Math.round(s.length * 0.02)))
-    if (lead.filter((p) => p[2]).length > 0.3 * lead.length) return sign * FAR
-    return lead[Math.round(lead.length * 0.3)][axis]
-  }
-  const r = [side(0, -1), side(1, -1), side(0, 1), side(1, 1)]
-  return r.some((v) => Math.abs(v) < FAR) ? r : null
 }

@@ -204,11 +204,10 @@ function slotIn(row, x0, x1) {
  *  • A position with no visible floor in it uses no slab. When the slabs run out, the remaining
  *    visible floor is left uncovered and counted (typical-size positions) — never filled with repeats.
  *  • `uniform` (the rest of the floor is filled with repeats): every slab is laid at the shortest one's length, its far end
- *    trimmed, so the real slabs and the repeats beside them share one grid — no odd slivers between them. `brick`: every
- *    other course is moved by half a slab.
+ *    trimmed, so the real slabs and the repeats beside them share one grid — no odd slivers between them.
  * @param {{ slabs: Array (usable, in order), featuredId, floor: ReturnType<sampleFloor>, maxSlabs?, minInViewCm2? }} p
  */
-export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.maxSlabs, minInViewCm2 = 40, anchor = null, uniform = false, brick = false }) {
+export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.maxSlabs, minInViewCm2 = 40, anchor = null, uniform = false }) {
   if (!slabs.length || !floor?.extent) return null
   const fIdx = Math.max(0, slabs.findIndex((s) => s.slabId === featuredId))
   // the picked slab first, then the recorded order on from it, wrapping
@@ -237,7 +236,6 @@ export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.max
     if (floor.pts[i] > s[1]) s[1] = floor.pts[i]
   }
   if (!rows.has(0)) { rows.set(0, []); span.set(0, [0, 0]) }
-  const mid = (c) => ax + (brick && c % 2 ? lenF / 2 : 0) // the course's centre line
   let next = 0, offcut = null // the slab edge strips are being cut from, and its area not cut yet
   const placements = [], phantoms = []
   const upcoming = () => (next < sequence.length && placements.length < maxSlabs ? sequence[next] : null)
@@ -265,7 +263,7 @@ export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.max
       const f = front.get(c), sp = span.get(c), row = rows.get(c)
       const slots = f.started
         ? [f.right < sp[1] ? ['right', f.right, f.right + len] : null, f.left > sp[0] ? ['left', f.left - len, f.left] : null]
-        : [['centre', mid(c) - len / 2, mid(c) + len / 2]]
+        : [['centre', ax - len / 2, ax + len / 2]]
       for (const s of slots) {
         if (!s) continue
         const [seen, px] = slotIn(row, s[1], s[2])
