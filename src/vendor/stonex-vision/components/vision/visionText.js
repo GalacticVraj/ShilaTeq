@@ -37,6 +37,10 @@ export const VT = {
     hint: 'Or tap the floor somewhere else.',
   },
   removeHint: 'Tap anything that is not floor to take it out',
+  // while the floor is being corrected: its marks are shown, and a tap on one takes it away
+  editHint: 'Tap a mark to remove it.',
+  removeMark: (n) => `Remove mark ${n}`,
+  doneEditing: 'Done',
   // the brush: what a tap can't reach (no model involved, so it works on any phone and any photo)
   paintFloor: 'Paint floor',
   eraseFloor: 'Erase',
@@ -90,7 +94,37 @@ export const VT = {
   // scale: a preview needs no measurement; size and fill are optional ("Adjust appearance")
   previewScale: 'Preview scale',
   entered: 'Scaled to your measurement',
-  adjust: 'Adjust appearance',
+  adjust: 'Size and angle',
+  // where the photo was taken from (session cameraCm): the one thing a photo can't tell, and what sets the stone's size
+  viewpoint: 'Photo taken from',
+  viewpoints: { standing: 'Standing', balcony: 'Balcony', stand: 'Stand or roof', aerial: 'Tower or drone' },
+  viewpointHelp: 'Stones look too big or too small? Choose where the photo was taken from, then fine-tune the size.',
+  rotate: 'Rotate',
+  knownLengths: { door: 'Door width, 3 ft', cricket: 'Cricket pitch, 66 ft', goal: 'Football goal, 24 ft' },
+  // how the floor is laid (LayingPanel)
+  laying: {
+    title: 'Laying pattern',
+    pieces: 'Pieces', slab: 'Full slabs', feet: (t) => `${t} ft`, own: 'Own size', long: 'Length (ft)', wide: 'Width (ft)',
+    tooBig: 'This tile is bigger than the slab, so full slabs are shown.',
+    pattern: 'Pattern', patterns: { straight: 'Straight', brick: 'Brick', diagonal: 'Diagonal' },
+    veins: 'Veins', veinWords: { auto: 'Auto', natural: 'Mixed', same: 'One way', book: 'Book-match' },
+    autoNote: (same) => (same ? 'This stone has clear veins, so they run one way.' : 'This stone has no strong direction, so the pieces are mixed.'),
+    bookNote: 'Every second slab is mirrored, like an open book. A design idea: ask the yard which slabs can be matched.',
+    joint: 'Joint lines', joints: { match: 'Natural', light: 'Light', dark: 'Dark' },
+    border: 'Border', borders: { none: 'None', stone: 'Same stone', dark: 'Dark strip' },
+    noWalls: 'No wall edge can be seen in this photo, so there is no border to draw.',
+  },
+  design: {
+    tiles: (size) => `Design preview: ${size} ft tiles cut from this stone's own slab photos. The final pieces may differ.`,
+    book: 'Design preview: every second slab is mirrored. The final slabs may differ.',
+    tilesNeeded: (n) => `From the distance you entered, this floor takes about ${n} tiles, before cutting waste.`,
+  },
+  // choosing among many stones (StonePicker, lib/vision/pick.js)
+  pick: {
+    search: 'Search your stones', placeholder: 'Search name, code, colour', any: { type: 'Any type', colour: 'Any colour', finish: 'Any finish' },
+    recent: 'Tried recently', allStones: 'All stones', slabs: (n) => `${n} slabs`, none: 'No stone matches that.', clear: 'Clear the search',
+    more: (n) => `Show more (${n} left)`,
+  },
   stoneSize: 'Stone size',
   smaller: 'Smaller',
   larger: 'Larger',
@@ -146,6 +180,7 @@ export const VT = {
     PHOTO_TOO_SMALL: 'This photo is too small. Please choose a clearer room photo with the floor visible.',
     PHOTO_TOO_WIDE: 'This photo is too wide or too tall (a panorama?). Please choose a normal photo of the room with the floor visible.',
     SEGMENTER_UNAVAILABLE: 'The floor finder could not start on this phone. Reload the page to try again.',
+    REMOVE_FAILED: 'That mark could not be removed, so the floor is as it was. Tap Start over to mark it again.',
     UNDO_FAILED: 'That could not be undone. Tap Start over, or choose your photo again.',
     RESET_FAILED: 'That could not be cleared. Please choose your photo again.',
     TAP_OUTSIDE: 'That was outside the photo. Tap on the floor in your photo.',
@@ -216,8 +251,6 @@ export const VT = {
     slabButton: (code) => (code ? `See slab ${code} in your space` : 'See this slab in your space'),
     title: 'StoneVision',
     subtitle: 'Photograph a floor and lay your actual slabs on it. The photo stays on this device.',
-    back: 'Back to Inventory',
-    backToStone: 'Back to the stone',
     checking: 'Checking StoneVision for your business…',
     off: 'StoneVision isn\'t switched on for your business. Ask StoneX to switch it on.',
     checkFailed: 'StoneVision\'s access could not be checked.',
@@ -243,12 +276,30 @@ export const VT = {
   availability: { available: 'Available', reserved: 'Reserved', sold: 'Sold', damaged: 'Damaged', unknown: '—' },
   // one photo for a set of identical slabs (lib/vision/stones oneStonePerSet)
   alike: (n) => `${n} identical slab${n === 1 ? '' : 's'} for sale`,
+  alikeShort: (n) => `${n} alike`,
   photoOf: (code) => `Photo of ${code}, an identical slab from the same bundle`,
   photoFromBlock: 'Photo of the block these slabs were cut from: the polished slab may look a little different',
 }
 
+/**
+ * The length typed in the measure box, in cm, or null when it can't be read in full (never a part of it: parseFloat read
+ * 6' 7" as 6 ft). A number in `unit` (a decimal comma too: 2,0066; 1,500 could be thousands, so it is refused), or feet
+ * and inches whatever the unit: 6' 7", 6 ft 7 in, 6'7, 7".
+ */
+export function typedLengthCm(text, unit) {
+  let t = String(text ?? '').trim()
+  const comma = /^(\d*),(\d+)$/.exec(t)
+  if (comma) t = comma[2].length === 3 ? '' : `${comma[1]}.${comma[2]}`
+  const num = String.raw`(\d+(?:\.\d*)?|\.\d+)`, feet = String.raw`\s*(?:'|’|ft|feet|foot)\.?\s*`, inch = String.raw`\s*(?:"|”|''|in|inch|inches)\.?`
+  let m, cm = null
+  if ((m = new RegExp(`^${num}$`).exec(t))) cm = Number(m[1]) * ({ ft: 30.48, m: 100, cm: 1 }[unit] ?? NaN)
+  else if ((m = new RegExp(`^${num}${feet}(?:${num}(?:${inch})?)?$`, 'i').exec(t))) cm = Number(m[1]) * 30.48 + Number(m[2] || 0) * 2.54
+  else if ((m = new RegExp(`^${num}${inch}$`, 'i').exec(t))) cm = Number(m[1]) * 2.54
+  return cm > 0 && Number.isFinite(cm) ? cm : null
+}
+
 /** "9 × 5 ft" from feet values (either may be missing). */
 export function sizeText(lengthFt, widthFt) {
-  const s = [lengthFt, widthFt].filter((v) => v != null && Number(v) > 0).map((v) => Number(v).toFixed(Number(v) % 1 ? 1 : 0))
+  const s = [lengthFt, widthFt].filter((v) => v != null && Number(v) > 0).map((v) => String(+Number(v).toFixed(2))) // as the stone page prints it (10' 3" = 10.25)
   return s.length ? `${s.join(' × ')} ft` : '—'
 }

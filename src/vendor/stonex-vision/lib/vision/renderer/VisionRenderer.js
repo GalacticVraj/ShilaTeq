@@ -45,11 +45,12 @@ export class VisionRenderer {
     this.placements = []
     this.lost = false
     this.state = {
-      hinv: [1, 0, 0, 0, 1, 0, 0, 0, 1], origin: [0, 0], rot: [1, 0], joint: 0.2, jointDark: 0.3, inset: 0.003,
+      hinv: [1, 0, 0, 0, 1, 0, 0, 0, 1], origin: [0, 0], rot: [1, 0], joint: 0.2, jointDark: 0.4, jointTone: -1, inset: 0.003,
       exposure: 1, shadeMix: 1, mode: 0, tint: [0.85, 0.55, 0.12],
     }
     this.table = { rect: new Float32Array(MAX_SLABS * 4), uvA: new Float32Array(MAX_SLABS * 4), uvB: new Float32Array(MAX_SLABS * 4), count: 0 }
-    this.fill = { rows: new Int32Array(MAX_SLABS), count: 0, origin: [0, 0], size: [1, 1] }
+    this.fill = { rows: new Int32Array(MAX_SLABS), count: 0, origin: [0, 0], size: [1, 1], tile: [0, 0], fit: [1, 1], shift: 0, vein: 0, only: 0 }
+    this.border = { rect: [0, 0, 0, 0], rot: [1, 0], band: [0, 0] }
     this.onLost = (e) => { e.preventDefault?.(); this.lost = true; onContextLost?.() }
     this.onRestored = () => { this.lost = false; this.#init(); onContextRestored?.() }
     canvas.addEventListener?.('webglcontextlost', this.onLost)
@@ -77,7 +78,7 @@ export class VisionRenderer {
     this.prog = prog
     this.vao = gl.createVertexArray()
     this.loc = {}
-    for (const n of ['u_room', 'u_mask', 'u_slabs', 'u_shade', 'u_size', 'u_hinv', 'u_origin', 'u_rot', 'u_rect', 'u_uvA', 'u_uvB', 'u_count', 'u_fillCount', 'u_fillRow', 'u_fillOrigin', 'u_fillSize', 'u_joint', 'u_jointDark', 'u_inset', 'u_exposure', 'u_shadeMix', 'u_mode', 'u_tint']) {
+    for (const n of ['u_room', 'u_mask', 'u_slabs', 'u_shade', 'u_size', 'u_hinv', 'u_origin', 'u_rot', 'u_rect', 'u_uvA', 'u_uvB', 'u_count', 'u_fillCount', 'u_fillRow', 'u_fillOrigin', 'u_fillSize', 'u_tile', 'u_fit', 'u_fillShift', 'u_vein', 'u_fillOnly', 'u_border', 'u_borderRot', 'u_borderBand', 'u_jointTone', 'u_joint', 'u_jointDark', 'u_inset', 'u_exposure', 'u_shadeMix', 'u_mode', 'u_tint']) {
       this.loc[n] = gl.getUniformLocation(prog, n)
     }
     this.aniso = gl.getExtension('EXT_texture_filter_anisotropic')
@@ -220,29 +221,40 @@ export class VisionRenderer {
     }
     this.placements = placements
     this.fill.count = 0 // a new table: the fill must be set again for it
+    this.fill.only = 0
     this.#writeTable()
   }
 
   /**
-   * The rest of the floor as repeats of placed slabs (null = real slabs only): `rows` index this table's
-   * placements, each at least as long as a cell and as deep (the cell crops it, never stretches it);
-   * `origin`/`size` = one cell, the picked slab's rectangle, in the layout frame (cm).
+   * The rest of the floor as repeats of placed slabs (null = real slabs only) — laying.js fillOf(): `rows` index this
+   * table's placements, each at least as long and as deep as `size` (cells crop it, never stretch it); `origin` = a cell's
+   * corner in the layout frame (cm); `tile` + `fit` = tiles cut from a slab, `shift` the brick offset, `veins` how they
+   * run, `only` = cells everywhere, no whole real slab.
    */
   setFill(fill) {
-    if (!fill) { this.fill.count = 0; return }
-    const { rows, origin, size } = fill
+    if (!fill) { this.fill.count = 0; this.fill.only = 0; return }
+    const { rows, origin, size, tile = null, fit = null, shift = 0, veins = 'natural', only = false } = fill
     const n = this.placements.length
     if (!Array.isArray(rows) || !rows.length || rows.length > MAX_SLABS || !rows.every((i) => Number.isInteger(i) && i >= 0 && i < n)) throw new RendererError('BAD_FILL', rows)
-    if (!(origin?.length === 2 && origin.every(Number.isFinite) && size?.length === 2 && size[0] > 0 && size[1] > 0)) throw new RendererError('BAD_FILL', { origin, size })
+    const pair = (v) => v?.length === 2 && v.every((x) => Number.isFinite(x) && x > 0)
+    const vein = ['natural', 'same', 'book'].indexOf(veins)
+    if (!(origin?.length === 2 && origin.every(Number.isFinite) && pair(size)) || (tile && !(pair(tile) && pair(fit))) || !(shift >= 0 && shift < 1) || vein < 0) throw new RendererError('BAD_FILL', fill)
+    if (tile && (tile[0] * fit[0] > size[0] + 1.01 || tile[1] * fit[1] > size[1] + 1.01)) throw new RendererError('FILL_WOULD_STRETCH', tile)
     for (const i of rows) {
       const [x0, y0, x1, y1] = this.placements[i].rect
       if (x1 - x0 < size[0] - 1e-3 || Math.abs(y1 - y0 - size[1]) > 1e-3) throw new RendererError('FILL_WOULD_STRETCH', i)
     }
     this.fill.rows.fill(0)
     this.fill.rows.set(rows)
-    this.fill.count = rows.length
-    this.fill.origin = [...origin]
-    this.fill.size = [...size]
+    Object.assign(this.fill, { count: rows.length, origin: [...origin], size: [...size], tile: tile ? [...tile] : [0, 0], fit: fit ? [...fit] : [1, 1], shift, vein, only: only ? 1 : 0 })
+  }
+
+  /** A border along the walls: { rect (laying.js borderRect), cos, sin, widthCm, dark }; null = none. */
+  setBorder(border) {
+    if (!border) { this.border.band = [0, 0]; return }
+    const { rect, cos, sin, widthCm, dark } = border
+    if (!(rect?.length === 4 && rect.every(Number.isFinite) && Number.isFinite(cos) && Number.isFinite(sin) && widthCm > 0)) throw new RendererError('BAD_BORDER', border)
+    this.border = { rect: [...rect], rot: [cos, sin], band: [widthCm, dark ? 1 : 0] }
   }
 
   #writeTable() {
@@ -276,12 +288,13 @@ export class VisionRenderer {
   }
 
   /** The layout frame on the floor (origin cm, direction) and the joints. */
-  setFrame({ origin, cos, sin, jointCm, jointDark }) {
+  setFrame({ origin, cos, sin, jointCm, jointDark, jointTone }) {
     if (!(Array.isArray(origin) && origin.length === 2 && origin.every(Number.isFinite) && Number.isFinite(cos) && Number.isFinite(sin))) throw new RendererError('BAD_FRAME')
     this.state.origin = origin
     this.state.rot = [cos, sin]
     if (Number.isFinite(jointCm)) this.state.joint = jointCm
     if (Number.isFinite(jointDark)) this.state.jointDark = jointDark
+    if (Number.isFinite(jointTone)) this.state.jointTone = jointTone
   }
 
   /** @param {'after'|'before'|'selection'|'light'|'layout'} view — the last two are developer views */
@@ -314,6 +327,15 @@ export class VisionRenderer {
     gl.uniform1iv(this.loc.u_fillRow, this.fill.rows)
     gl.uniform2f(this.loc.u_fillOrigin, this.fill.origin[0], this.fill.origin[1])
     gl.uniform2f(this.loc.u_fillSize, this.fill.size[0], this.fill.size[1])
+    gl.uniform2f(this.loc.u_tile, this.fill.tile[0], this.fill.tile[1])
+    gl.uniform2f(this.loc.u_fit, this.fill.fit[0], this.fill.fit[1])
+    gl.uniform1f(this.loc.u_fillShift, this.fill.shift)
+    gl.uniform1i(this.loc.u_vein, this.fill.vein)
+    gl.uniform1i(this.loc.u_fillOnly, this.fill.only)
+    gl.uniform4f(this.loc.u_border, ...this.border.rect)
+    gl.uniform2f(this.loc.u_borderRot, this.border.rot[0], this.border.rot[1])
+    gl.uniform2f(this.loc.u_borderBand, this.border.band[0], this.border.band[1])
+    gl.uniform1f(this.loc.u_jointTone, s.jointTone)
     gl.uniform1f(this.loc.u_joint, s.joint)
     gl.uniform1f(this.loc.u_jointDark, s.jointDark)
     gl.uniform1f(this.loc.u_inset, s.inset)

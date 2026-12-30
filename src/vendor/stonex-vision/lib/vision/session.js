@@ -12,6 +12,7 @@ import { createFloorSurface, floorFromQuad, withReferenceLength, withApproximate
 import { DEFAULT_JOINT_MM } from './layout.js'
 import { classifySlabs, orderSlabs, planFloor, sampleFloor, layerSize, fromFrame, slabNumber } from './floorPlan.js'
 import { exposureFor } from './lighting.js'
+import { DEFAULT_LAYING, JOINTS, BORDER_CM, fillOf, veinsFor, borderRect } from './laying.js'
 import { photoHeadOfFile, focalPixels } from './exif.js'
 import { imageFileToCanvas } from '../../utils/image.js'
 import { segmenterForTier, segmenterLicensed, nextTier, SEGMENTERS, RENDER_MAX_EDGE, ANALYSIS_MAX_EDGE, PHOTO_LIMITS } from './config.js'
@@ -19,6 +20,8 @@ import { detectCapabilities, chooseTier, renderEdgeFor, startModelRead, modelOff
 import { fitLongEdge } from './image.js'
 
 const RUNTIME_FAILURES = new Set(['oom', 'device-lost', 'worker-crash', 'timeout', 'no-webgpu'])
+const PREVIEW_SLABS = 8 // slabs a tiled floor is cut from, at most
+const TILE_JOINT_MM = 3
 const DEV_VIEWS = ['light', 'layout'] // developer panel only: the room's light, the floor grid
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
 // GPU memory for the slab twins (mipmaps included): budget phones get less, at lower resolution
@@ -49,6 +52,10 @@ const INITIAL = Object.freeze({
   // the customer's optional "stone size" (Adjust appearance) for the estimated scale: 1 = the default
   // estimate, 2 = stone drawn twice as large; a measurement replaces it
   stoneSize: 1,
+  // where the photo was taken from: the camera's height (cm) the estimated scale assumes (laying.js VIEWPOINTS)
+  cameraCm: DEFAULT_CAMERA_HEIGHT_CM,
+  angle: 0, // the stone turned by hand, in degrees, on top of the room's own direction
+  laying: DEFAULT_LAYING, // whole slabs or tiles, the pattern, the veins, the joints, a border
   // the floor was found without a tap (findFloor): the screen says so, with how to put it right
   autoFound: false,
   timings: {}, warnings: [], error: null, pendingTap: false,
@@ -73,21 +80,6 @@ export const isTrueScale = (st) => st?.surface?.scale?.mode === SCALE_MODES.ente
 
 // where findFloor looks, in order: shares of the photo's width and height
 const FIND_FLOOR_AT = [[0.5, 0.9], [0.3, 0.9], [0.7, 0.9]]
-
-/**
- * The rest of the floor as repeats of the slabs on screen (the renderer's setFill). Every placed slab of the
- * course depth repeats — not just the picked one — so the floor reads as the block's slabs, not one slab
- * copied: a cell is as long as the SHORTEST of them (each cell crops its slab's own twin, never stretches it)
- * and starts at the picked slab's corner, in line with the real courses. null without placements.
- */
-export function fillOf(placements) {
-  const a = placements.find((p) => p.featured) || placements[0]
-  if (!a) return null
-  const depth = a.rect[3] - a.rect[1]
-  const rows = placements.flatMap((p, i) => (Math.abs(p.rect[3] - p.rect[1] - depth) <= 1e-3 ? [i] : []))
-  const len = Math.min(...rows.map((i) => placements[i].rect[2] - placements[i].rect[0]))
-  return { rows, origin: [a.rect[0], a.rect[1]], size: [len, depth] }
-}
 
 /**
  * Why a room photo can't be used, or null — from its header before it is decoded (pixel count),
@@ -167,6 +159,7 @@ export class VisionSession {
     this.twinMeta = new Map() // url → { naturalWidth, naturalHeight, meanLin }
     this.bitmaps = new Map() // url → bitmap (the last few, LRU)
     this.failedTwins = new Set() // slab ids whose twin would not load or upload (until the stone is chosen again)
+    this.lostStone = null // the picked stone's STONE_IMAGE_FAILED while no stone is drawn (#set keeps it said)
     this.readEnds = new Set() // the model reads running now, for the crash net (#modelStep)
     this.floorFirst = null // the photo (its photoGen) whose ready-made floor is laid while the model still reads it
   }
@@ -175,6 +168,9 @@ export class VisionSession {
     if (this.disposed) return
     // the preview is gone for good (the browser didn't give the GPU back): no later step may hide that
     if (this.gpuDead && 'error' in patch) patch = { ...patch, error: this.state.error }
+    // the picked stone's photo didn't load and no stone is drawn: a later step (a room photo, a tap) clearing its own
+    // message never hides that one, until the stone is asked for again (setStone)
+    else if ('error' in patch && !patch.error && this.lostStone && !this.state.stone) patch = { ...patch, error: this.lostStone }
     this.state = { ...this.state, ...patch }
     this.onChange(this.state)
     for (const fn of this.listeners) fn(this.state)
@@ -275,8 +271,7 @@ export class VisionSession {
   }
 
   async #dropTierNow(reason, message, resend) {
-    const next = nextTier(this.state.tier)
-    if (!next) throw Object.assign(new Error(message || reason), { kind: reason })
+    const next = nextTier(this.state.tier) || this.state.tier // the last tier: a fresh engine of the same kind
     await this.client?.dispose()
     this.#set({ tier: next, downgrades: [...this.state.downgrades, { from: this.state.tier, to: next, reason, message: String(message || '').slice(0, 160) }] })
     this.gpuLost = false
@@ -417,7 +412,7 @@ export class VisionSession {
       // url: the compare view's picture of this photo, made while the model works (#photoUrl)
       photo: { url: null, width: canvas.width, height: canvas.height, lens: head.lens, focalPx, focalSource: focalPx ? 'exif' : 'default', format: head.format, file },
       mask: null, surface: null, geometry: null, manualGeometry: false, reference: null, plan: null, lighting: null, pendingTap: false, floorCheck: null,
-      stoneSize: 1, autoFound: false, // another room, another estimate
+      stoneSize: 1, cameraCm: DEFAULT_CAMERA_HEIGHT_CM, angle: 0, autoFound: false, // another room, another estimate
       view: this.state.stone ? 'after' : 'selection',
       timings: { ...this.state.timings, photoDecodeMs: Math.round(tDecoded - t0), photoShownMs: Math.round(now() - t0) },
     })
@@ -591,12 +586,15 @@ export class VisionSession {
    * step still wanted (a stale photo's reading is not worth a tier); `resend`: see #dropTier.
    */
   async #withRecovery(fn, { wanted = () => true, resend = true } = {}) {
+    let reopened = false // the last tier has none below it: its engine is started again, once a step (a dead one answered nothing more, not even a new photo)
     for (;;) {
       try {
         if (this.gpuLost) await this.#dropTier('device-lost', 'the GPU was lost', { resend })
         return await fn()
       } catch (err) {
-        if (!wanted() || !RUNTIME_FAILURES.has(err.kind) || !nextTier(this.state.tier) || this.segmenterOverride) throw err
+        const last = !nextTier(this.state.tier)
+        if (!wanted() || !RUNTIME_FAILURES.has(err.kind) || (last && reopened) || this.segmenterOverride) throw err
+        reopened ||= last
         await this.#dropTier(err.kind, err.message, { resend })
       }
     }
@@ -835,7 +833,7 @@ export class VisionSession {
       if (!this.tapLog.length) return this.state
       this.#set({ phase: 'working', stage: 'room', error: null })
       try {
-        await this.client.undo()
+        await this.#withRecovery(() => this.client.undo())
         this.tapLog.pop()
         // the tap the customer was asked about is gone: so is the question
         if (this.state.floorCheck && this.tapLog.length <= this.state.floorCheck.at) this.#set({ floorCheck: null })
@@ -850,12 +848,48 @@ export class VisionSession {
     })
   }
 
+  /**
+   * One mark or brush stroke taken away, whichever it is (`at`: its place in the list the photo shows): the floor is made
+   * again from the others, in order. The first mark gone may leave nothing marked — then the customer taps the floor.
+   */
+  removeStep(at) {
+    return this.#serial(async () => {
+      const gone = this.tapLog[at]
+      if (!gone || this.waiting.length) return this.state
+      const before = this.tapLog, wasAuto = this.state.autoFound
+      const rest = before.filter((t) => t !== gone)
+      this.#set({ phase: 'working', stage: 'room', error: null })
+      const again = async (list) => {
+        await this.#withRecovery(() => this.client.reset())
+        this.tapLog = []
+        for (const t of list) {
+          await this.#withRecovery(() => this.#replay(t))
+          this.tapLog.push(t)
+        }
+      }
+      try {
+        // what is left may only take floor out: nothing would be marked, so nothing is kept
+        await again(rest.some((t) => t.label === 'pos') ? rest : [])
+        this.#set({ floorCheck: null, autoFound: wasAuto && at > 0 })
+        await this.#afterMaskChange({})
+      } catch (err) {
+        // a mark that depended on the removed one was refused: the floor stays as it was
+        await again(before).catch(() => {})
+        await this.#afterMaskChange({}).catch(() => {})
+        this.#set({ phase: 'ready', stage: null, error: { code: 'REMOVE_FAILED', cause: err.code || err.kind || null, message: String(err.message) } })
+      } finally {
+        this.#syncTaps()
+      }
+      return this.state
+    })
+  }
+
   reset() {
     return this.#serial(async () => {
       if (!this.photoCanvas) return this.state
       this.#set({ phase: 'working', stage: 'room', error: null })
       try {
-        await this.client.reset()
+        await this.#withRecovery(() => this.client.reset())
         this.tapLog = []
         this.#set({ geometry: null, surface: this.state.manualGeometry ? this.state.surface : null, lighting: null, floorCheck: null, autoFound: false })
         await this.#afterMaskChange({})
@@ -903,10 +937,13 @@ export class VisionSession {
     this.#render()
   }
 
+  /** The estimated scale's camera height: where the photo was taken from, and the customer's stone size. */
+  #estimateCm() { return this.state.cameraCm / this.state.stoneSize }
+
   /** The customer's measurement if there is one, else their stone size on the estimated scale. */
   #withReference(surface) {
     const ref = this.state.reference
-    if (!ref) return this.state.stoneSize === 1 ? surface : withApproximateScale(surface, DEFAULT_CAMERA_HEIGHT_CM / this.state.stoneSize)
+    if (!ref) return this.#estimateCm() === DEFAULT_CAMERA_HEIGHT_CM ? surface : withApproximateScale(surface, this.#estimateCm())
     try { return withReferenceLength(surface, ref.p1, ref.p2, ref.lengthCm) } catch { return surface }
   }
 
@@ -931,20 +968,31 @@ export class VisionSession {
     }
     // the layout frame: centred on the floor point in front of the camera, along the room
     const front = imageToFloor(surface, surface.width / 2, 0.8 * surface.height) || imageToFloor(surface, surface.width / 2, surface.height - 1) || [0, 150]
-    const angle = -(surface.yaw || 0) + (this.state.turn ? Math.PI / 2 : 0)
+    const { laying } = this.state
+    const veins = veinsFor(laying.veins, { veining: this.state.stone.veining, veined: this.stoneVeined })
+    const preview = !!laying.tile || veins === 'book' // cut or mirrored: a design preview, no whole real slabs
+    const room = -(surface.yaw || 0) + (this.state.angle * Math.PI) / 180 // the room's direction, as the customer set it
+    const angle = room + (this.state.turn ? Math.PI / 2 : 0) + (laying.pattern === 'diagonal' ? Math.PI / 4 : 0)
     const frame = { origin: front, angle, cos: Math.cos(angle), sin: Math.sin(angle) }
     const floor = sampleFloor(surface, m.alpha, m.width, m.height, frame, { step: 6 })
     let plan = null
     try {
-      plan = planFloor({ slabs: this.slabSet.ordered, featuredId: this.state.stone.slabId, floor, maxSlabs: MAX_SLABS })
+      plan = planFloor({ slabs: this.slabSet.ordered, featuredId: this.state.stone.slabId, floor,
+        // a preview needs only a few slabs' photos to cut from (each is a download)
+        maxSlabs: veins === 'book' ? 1 : preview ? PREVIEW_SLABS : MAX_SLABS,
+        uniform: this.state.fill || preview, brick: laying.pattern === 'brick' && veins !== 'book' })
     } catch (err) {
       // a slab shape no plan can use (e.g. a twin far from a slab's proportions): say so, draw nothing wrong
       this.#set({ error: { code: 'PLAN_FAILED', cause: err.code || null, message: String(err.message) } })
     }
-    this.planRaw = plan ? { ...plan, frame } : null
+    this.planRaw = plan ? { ...plan, frame, veins, preview } : null
     this.planGen++
     r.setGeometry({ hinv: surface.Hinv })
-    r.setFrame({ origin: frame.origin, cos: frame.cos, sin: frame.sin, jointCm: this.state.jointMm / 10 })
+    r.setFrame({ origin: frame.origin, cos: frame.cos, sin: frame.sin, jointCm: (laying.tile ? TILE_JOINT_MM : this.state.jointMm) / 10, jointTone: JOINTS[laying.joint] ?? -1 })
+    const walls = laying.border !== 'none' && plan ? { origin: front, cos: Math.cos(room), sin: Math.sin(room) } : null
+    const edges = walls && borderRect({ hinv: surface.Hinv, alpha: m.alpha, mw: m.width, mh: m.height, width: surface.width, height: surface.height, frame: walls })
+    this.border = laying.border === 'none' ? null : edges ? 'drawn' : 'no-walls'
+    r.setBorder(edges ? { rect: edges, cos: walls.cos, sin: walls.sin, widthCm: BORDER_CM, dark: laying.border === 'dark' } : null)
     if (!plan) { r.setPlacements([]); this.#set({ plan: null }); return }
     this.#assignLayers(plan.placements.filter((p) => p.inView))
     this.#bindPlacements()
@@ -961,6 +1009,7 @@ export class VisionSession {
 
   /** A texture layer for every slab on screen: kept when it is already there, else freed or reallocated. */
   #assignLayers(vis) {
+    vis = vis.filter((p, i) => vis.findIndex((q) => q.slabId === p.slabId) === i) // edge strips cut from one slab share its layer
     const r = this.renderer
     const ids = vis.map((p) => p.slabId)
     let L = this.layerSet
@@ -1000,7 +1049,10 @@ export class VisionSession {
     const L = this.layerSet
     const vis = (this.planRaw?.placements || []).filter((p) => p.inView && L?.layers.has(p.slabId))
     this.renderer.setPlacements(vis.map((p) => ({ slabId: p.slabId, rect: p.rect, uv: p.uv, layer: L.layers.get(p.slabId) })))
-    this.renderer.setFill(this.state.fill ? fillOf(vis) : null)
+    const raw = this.planRaw
+    const fill = this.state.fill || raw?.preview ? fillOf(vis, { ...this.state.laying, veins: raw?.veins }) : null
+    this.fill = fill
+    this.renderer.setFill(fill)
   }
 
   /** The plan as the screen and the dev panel see it: one row per real slab, with its identity. */
@@ -1008,7 +1060,7 @@ export class VisionSession {
     const p = this.planRaw
     if (!p) { this.#set({ plan: null }); return }
     const L = this.layerSet, surface = this.state.surface
-    const placements = p.placements.filter((q) => q.inView).map((q) => {
+    const placements = p.placements.filter((q) => q.inView && !q.cut).map((q) => { // edge strips are drawn, not listed
       const P = fromFrame(p.frame, (q.rect[0] + q.rect[2]) / 2, (q.rect[1] + q.rect[3]) / 2)
       const c = surface ? floorToImage(surface, P[0], P[1]) : null
       const onImage = c && c[0] >= 0 && c[1] >= 0 && c[0] < surface.width && c[1] < surface.height
@@ -1022,10 +1074,15 @@ export class VisionSession {
         frame: { origin: p.frame.origin, angle: p.frame.angle }, depthCm: Math.round(p.depthCm * 10) / 10,
         orderSource: this.slabSet?.orderSource || null, exactSizes: p.exactSizes,
         scale: surface?.scale?.mode === SCALE_MODES.entered && p.exactSizes ? 'entered' : 'approximate',
+        veins: p.veins, border: this.border || null,
+        // a design preview: tiles cut from the slabs' photos (their size), or book-match; null = whole real slabs
+        design: p.preview && this.fill?.only ? { tile: this.fill.tile ? this.state.laying.tile : null, book: p.veins === 'book' } : null,
+        tileTooBig: !!this.state.laying.tile && !!this.fill && !this.fill.tile,
+        tiles: this.fill?.tile ? Math.ceil(p.coverage.floorCm2 / (this.fill.tile[0] * this.fill.tile[1])) : null,
         coverage: p.coverage, placements, phantoms: p.phantoms.length, loaded: placements.filter((q) => q.loaded).length,
         // floor the real slabs don't reach is drawn as their repeats (the screen says it is a preview)
         // (a sliver under 1% of the floor isn't worth the words: "repeats" is said only when they show)
-        filled: !!this.state.fill && placements.length > 0 && (p.coverage.missing > 0 || p.coverage.beyond > 0 || p.coverage.uncoveredCm2 > 0.01 * p.coverage.floorCm2),
+        filled: (!!this.state.fill || p.preview) && placements.length > 0 && (p.coverage.missing > 0 || p.coverage.beyond > 0 || p.coverage.uncoveredCm2 > 0.01 * p.coverage.floorCm2),
         loading: placements.filter((q) => !q.loaded && !q.failed).length, // still coming (a failed twin isn't)
         layer: L ? { capacity: L.capacity, width: L.width, height: L.height } : null,
       },
@@ -1038,7 +1095,7 @@ export class VisionSession {
     const hit = this.bitmaps.get(url)
     if (hit && hit.maxSide >= maxSide) { this.bitmaps.delete(url); this.bitmaps.set(url, hit); return hit }
     const img = await this.loadImage(url, { maxSide })
-    this.twinMeta.set(url, { naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, meanLin: img.meanLin })
+    this.twinMeta.set(url, { naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, meanLin: img.meanLin, veined: !!img.veined })
     if (hit) hit.bitmap?.close?.()
     this.bitmaps.delete(url)
     this.bitmaps.set(url, { ...img, maxSide })
@@ -1062,6 +1119,7 @@ export class VisionSession {
       .sort((a, b) => (b.featured - a.featured) || Math.abs(a.course) - Math.abs(b.course) || mid(a) - mid(b))
     let reshaped = false
     for (const q of todo) {
+      if (L.loaded.has(q.slabId)) continue // a slab cut into edge strips is in the list more than once
       const stale = () => gen !== this.planGen || this.layerSet !== L || this.disposed
       let img
       try {
@@ -1179,6 +1237,7 @@ export class VisionSession {
       if (!this.renderer) return this.state // no WebGL2: the True Colour card still shows the stone
       this.loadImage = loadImage
       this.failedTwins.clear() // choosing the stone (again) tries every twin again
+      this.lostStone = null
       // the floor finder didn't start or download (phase 'error'): that stays said — with its way to try again — while the
       // stone changes; nothing about the stone may hide it
       const finderFailed = this.state.phase === 'error'
@@ -1198,7 +1257,10 @@ export class VisionSession {
       } catch (err) {
         // (a newer stone asked for meanwhile: its turn — this one's failure no longer matters)
         // `slabId`: whose photo didn't load — the floor still shows the stone before it, and the page says so
-        if (ask === this.stoneAsk && !finderFailed) this.#set({ error: { code: 'STONE_IMAGE_FAILED', slabId: stone.slabId, message: String(err.message) } })
+        if (ask === this.stoneAsk && !finderFailed) {
+          this.lostStone = { code: 'STONE_IMAGE_FAILED', slabId: stone.slabId, message: String(err.message) }
+          this.#set({ error: this.lostStone })
+        }
         settle()
         return this.state
       }
@@ -1209,6 +1271,7 @@ export class VisionSession {
         this.layerSet = null
       }
       this.stoneMean = img.meanLin
+      this.stoneVeined = !!(img.veined ?? this.twinMeta.get(stone.twinUrl)?.veined)
       this.#set({
         stone, stoneTexture: { width: img.width, height: img.height, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, resampled: img.resampled, meanLin: img.meanLin },
         siblings: { status: 'loading' },
@@ -1250,7 +1313,7 @@ export class VisionSession {
     return this.#serial(async () => {
       this.#set({ reference: null })
       if (this.state.surface) {
-        this.#set({ surface: withApproximateScale(this.state.surface, DEFAULT_CAMERA_HEIGHT_CM / this.state.stoneSize) })
+        this.#set({ surface: withApproximateScale(this.state.surface, this.#estimateCm()) })
         this.#applyAll()
         this.#render()
       }
@@ -1259,20 +1322,33 @@ export class VisionSession {
   }
 
   /**
-   * Adjust appearance → stone size on the estimated scale (0.5–2, 1 = the estimate). Never needed for a
-   * picture; ignored once the customer has measured (the measurement is the scale).
+   * Stone size on the estimated scale (0.25–4, 1 = the estimate). Never needed for a picture; ignored once the
+   * customer has measured (the measurement is the scale).
    */
   setStoneSize(k) {
+    return this.#rescale({ stoneSize: Math.min(4, Math.max(0.25, Number(k) || 1)) })
+  }
+
+  /** Where the photo was taken from (cm above the floor): a balcony or a stand shows the floor from much higher up. */
+  setViewpoint(cm) {
+    return this.#rescale({ cameraCm: Math.min(20000, Math.max(20, Number(cm) || DEFAULT_CAMERA_HEIGHT_CM)), stoneSize: 1 })
+  }
+
+  #rescale(patch) {
     return this.#serial(async () => {
-      const stoneSize = Math.min(2, Math.max(0.5, Number(k) || 1))
-      this.#set({ stoneSize })
+      this.#set(patch)
       if (this.state.surface && !this.state.reference) {
-        this.#set({ surface: withApproximateScale(this.state.surface, DEFAULT_CAMERA_HEIGHT_CM / stoneSize) })
+        this.#set({ surface: withApproximateScale(this.state.surface, this.#estimateCm()) })
         this.#applyAll()
         this.#render()
       }
       return this.state
     })
+  }
+
+  /** How the floor is laid: any of { tile, pattern, veins, joint, border } (laying.js). */
+  setLaying(patch) {
+    this.setLook({ laying: { ...this.state.laying, ...patch } })
   }
 
   /** Adjust appearance → fill the whole floor with repeats of the real slabs (on), or only the real slabs. */
@@ -1342,6 +1418,14 @@ export class VisionSession {
     const codes = [...shown].sort((a, b) => (a.slabNo ?? Infinity) - (b.slabNo ?? Infinity))
       .map((q) => (q.slabNo != null ? `S${String(q.slabNo).padStart(2, '0')}` : q.slabCode)).filter(Boolean)
     const missing = (plan?.coverage?.missing || 0) + (plan?.coverage?.beyond || 0)
+    const design = plan?.design
+    if (design) {
+      const how = [design.tile ? `${design.tile.label} ft tiles cut from ${shown.length === 1 ? 'this slab' : `these ${shown.length} slabs`}` : null, design.book ? 'book-match' : null].filter(Boolean).join(', ')
+      return [
+        ['StoneX visualisation', s?.name || null, block?.code || s?.slabCode || null].filter(Boolean).join('   ·   '),
+        [`Design preview: ${how}`, 'the final pieces may differ', isTrueScale(this.state) ? 'Scaled to your measurement' : 'Preview scale'].join('   ·   '),
+      ]
+    }
     return [
       ['StoneX visualisation', s?.name || null, block?.code ? [block.isLot ? 'lot' : block.isLot === false ? 'block' : null, block.code].filter(Boolean).join(' ') : null].filter(Boolean).join('   ·   '),
       [

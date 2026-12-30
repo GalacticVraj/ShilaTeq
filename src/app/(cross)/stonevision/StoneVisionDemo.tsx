@@ -45,6 +45,7 @@ type Session = {
   confirmFloor(): Promise<unknown>;
   rejectFloor(): Promise<unknown>;
   tryAnother(): Promise<unknown>;
+  removeStep(at: number): Promise<unknown>;
   exportImage(o?: { caption?: boolean }): Promise<Blob>;
   dispose(): Promise<unknown>;
 };
@@ -112,6 +113,7 @@ export default function StoneVisionDemo() {
   const [stone, setStone] = useState<DemoStone>(DEMO_STONES[0]);
   const [compare, setCompare] = useState<number | null>(null);
   const [mode, setMode] = useState<"add" | "remove">("add");
+  const [fixing, setFixing] = useState(false); // "Floor not quite right?" is open: the marks can be seen and taken away
   const [saving, setSaving] = useState(false);
   // the photo over the stage once the floor is found; `go`: the stone is ready, wipe it away
   const [reveal, setReveal] = useState<{ url: string; go: boolean } | null>(null);
@@ -490,17 +492,27 @@ export default function StoneVisionDemo() {
                 />
               </svg>
             )}
-            {(s?.taps || [])
-              .slice(s?.autoFound ? 1 : 0)
-              .filter((m) => !m.kind)
-              .map((m, i) => (
-                <span
-                  key={i}
-                  className="v-demo__mark"
-                  data-neg={m.label === "neg" ? "" : undefined}
-                  style={{ left: `${(100 * m.x) / W}%`, top: `${(100 * m.y) / H}%` }}
-                />
-              ))}
+            {compare == null &&
+              (fixing || !laid) &&
+              (s?.taps || [])
+                .map((m, at) => ({ ...m, at }))
+                .slice(s?.autoFound ? 1 : 0)
+                .filter((m) => !m.kind)
+                .map((m) => (
+                  // a tap on a mark takes it away; the floor under it doesn't get that tap
+                  <button
+                    key={m.at}
+                    type="button"
+                    className="v-demo__mark"
+                    aria-label={VT.removeMark(m.at + 1)}
+                    disabled={busy || !!brush}
+                    data-neg={m.label === "neg" ? "" : undefined}
+                    style={{ left: `${(100 * m.x) / W}%`, top: `${(100 * m.y) / H}%` }}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onPointerUp={(e) => e.stopPropagation()}
+                    onClick={() => session.current?.removeStep(m.at)}
+                  />
+                ))}
             {compare != null && (
               <>
                 <span
@@ -643,7 +655,11 @@ export default function StoneVisionDemo() {
         {/* Putting the floor right, as in StoneX, folded away until wanted: another shape, a tap to add or
             take out, undo, start over. */}
         {hasPhoto && !s?.floorCheck && (
-          <details className="v-demo__fix">
+          <details
+            className="v-demo__fix"
+            open={fixing}
+            onToggle={(e) => setFixing(e.currentTarget.open)}
+          >
             <summary>Floor not quite right?</summary>
             <div className="v-demo__fixes">
               {anotherButton}

@@ -384,6 +384,31 @@ export function stoneMeanLin(img, step = 7) {
 }
 
 /**
+ * Do this stone's veins run one way? 0 (plain, speckled, or swirling every way) … 1 (one clear direction): how much the
+ * photo's shading changes along one line more than any other (structure tensor), times how strong the pattern is.
+ * Used only when the yard recorded nothing about the veins. `img`: a small copy (≈ 96 px).
+ */
+export function veinStrength({ width: w, height: h, data }) {
+  if (w < 8 || h < 8) return 0
+  const L = new Float32Array(w * h)
+  for (let i = 0; i < w * h; i++) L[i] = (0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]) / 255
+  let xx = 0, yy = 0, xy = 0, n = 0
+  for (let y = 2; y < h - 2; y++) {
+    for (let x = 2; x < w - 2; x++) {
+      const i = y * w + x
+      const gx = L[i + 1] - L[i - 1] + 0.5 * (L[i + 1 + w] - L[i - 1 + w] + L[i + 1 - w] - L[i - 1 - w])
+      const gy = L[i + w] - L[i - w] + 0.5 * (L[i + w + 1] - L[i - w + 1] + L[i + w - 1] - L[i - w - 1])
+      xx += gx * gx; yy += gy * gy; xy += gx * gy; n++
+    }
+  }
+  const total = xx + yy
+  if (!(total > 0)) return 0
+  const oneWay = Math.hypot(xx - yy, 2 * xy) / total
+  return oneWay * Math.min(1, Math.sqrt(total / n) / 0.06)
+}
+export const VEINED_AT = 0.25
+
+/**
  * How bright the stone is shown in THIS photo: part-way from its catalogue exposure towards the
  * photo's floor level (geometric mean), clamped — a dim photo dims a white marble, a bright one
  * barely lifts a dark granite. The stone's own pattern and colour are untouched.

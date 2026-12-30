@@ -33,6 +33,7 @@ const FILES = [
   "lib/vision/geometry/lines.js",
   "lib/vision/geometry/vanishing.js",
   "lib/vision/image.js",
+  "lib/vision/laying.js",
   "lib/vision/layout.js",
   "lib/vision/lighting.js",
   "lib/vision/mask.js",
