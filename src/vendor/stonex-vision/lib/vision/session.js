@@ -11,7 +11,7 @@ import { VisionRenderer, MAX_SLABS } from './renderer/VisionRenderer.js'
 import { createFloorSurface, floorFromQuad, withReferenceLength, withApproximateScale, imageToFloor, floorToImage, SCALE_MODES, DEFAULT_CAMERA_HEIGHT_CM } from './geometry/floor.js'
 import { DEFAULT_JOINT_MM } from './layout.js'
 import { classifySlabs, orderSlabs, planFloor, sampleFloor, layerSize, fromFrame, slabNumber } from './floorPlan.js'
-import { exposureFor } from './lighting.js'
+import { exposureFor, glossOf } from './lighting.js'
 import { layoutOf, fillOf, veinsFor } from './laying.js'
 import { photoHeadOfFile, focalPixels } from './exif.js'
 import { imageFileToCanvas } from '../../utils/image.js'
@@ -147,14 +147,13 @@ export class VisionSession {
     this.tapLog = [] // the customer's taps, replayed after a tier drop
     this.pendingTaps = [] // taps made while the photo was still being prepared
     this.waiting = [] // taps in the session's queue, not done yet
-    this.stoneMean = null
     this.disposed = false
     this.listeners = new Set()
     this.slabSet = null // { block, ordered usable slabs, excluded, orderSource }
     this.planRaw = null // planFloor() output for the current floor
     this.planGen = 0 // bumped by every new plan: an older texture sync stops
     this.layerSet = null // { capacity, width, height, layers: Map slabId → layer, loaded: Set slabId }
-    this.twinMeta = new Map() // url → { naturalWidth, naturalHeight, meanLin }
+    this.twinMeta = new Map() // url → { naturalWidth, naturalHeight }
     this.bitmaps = new Map() // url → bitmap (the last few, LRU)
     this.failedTwins = new Set() // slab ids whose twin would not load or upload (until the stone is chosen again)
     this.lostStone = null // the picked stone's STONE_IMAGE_FAILED while no stone is drawn (#set keeps it said)
@@ -919,8 +918,8 @@ export class VisionSession {
         this.#set({ surface, geometry: est })
       }
       const tl = now()
-      const light = await this.client.computeLighting({ hinv: this.state.surface?.Hinv || null })
-      this.#set({ lighting: { ...light, field: undefined }, timings: { ...this.state.timings, ...timing, geometryMs: Math.round(tl - tg), lightingMs: Math.round(now() - tl) } })
+      const light = await this.client.computeLighting({ hinv: this.state.surface?.Hinv || null, focalPx: this.state.surface?.camera.f || null })
+      this.#set({ lighting: { ...light, field: undefined, mirror: undefined }, timings: { ...this.state.timings, ...timing, geometryMs: Math.round(tl - tg), lightingMs: Math.round(now() - tl) } })
       this.lightField = light
     } else {
       this.lightField = null
@@ -948,8 +947,8 @@ export class VisionSession {
     const r = this.renderer
     if (!r) return
     if (this.lightField) {
-      const exposure = this.state.exposureOverride ?? (this.stoneMean != null ? exposureFor(this.lightField.meanLin, this.stoneMean) : 1)
-      r.setShading({ field: this.lightField.field, width: this.lightField.fw, height: this.lightField.fh, exposure, shadeMix: this.state.shadeMix })
+      const exposure = this.state.exposureOverride ?? (this.lightField.room ? exposureFor(this.lightField.room.level) : 1)
+      r.setShading({ field: this.lightField.field, width: this.lightField.fw, height: this.lightField.fh, exposure, shadeMix: this.state.shadeMix, tint: this.lightField.room?.tint, mirror: this.lightField.mirror || null, gloss: glossOf(this.state.stone?.finish) })
       this.#set({ lighting: { ...(this.state.lighting || {}), exposure } })
     }
     if (!surface || !this.state.stone || !this.slabSet) return
@@ -1085,7 +1084,7 @@ export class VisionSession {
     const hit = this.bitmaps.get(url)
     if (hit && hit.maxSide >= maxSide) { this.bitmaps.delete(url); this.bitmaps.set(url, hit); return hit }
     const img = await this.loadImage(url, { maxSide })
-    this.twinMeta.set(url, { naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, meanLin: img.meanLin, veined: !!img.veined })
+    this.twinMeta.set(url, { naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, veined: !!img.veined })
     if (hit) hit.bitmap?.close?.()
     this.bitmaps.delete(url)
     this.bitmaps.set(url, { ...img, maxSide })
@@ -1260,10 +1259,9 @@ export class VisionSession {
         this.renderer.clearSlabs()
         this.layerSet = null
       }
-      this.stoneMean = img.meanLin
       this.stoneVeined = !!(img.veined ?? this.twinMeta.get(stone.twinUrl)?.veined)
       this.#set({
-        stone, stoneTexture: { width: img.width, height: img.height, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, resampled: img.resampled, meanLin: img.meanLin },
+        stone, stoneTexture: { width: img.width, height: img.height, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, resampled: img.resampled },
         siblings: { status: 'loading' },
       })
       let fetched = null, sibErr = null

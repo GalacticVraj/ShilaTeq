@@ -298,12 +298,12 @@ export default function StoneVisionDemo() {
           ? VT.floorCheck.prompt
           : brush
             ? brush === "neg"
-              ? VT.paintRemoveHint
-              : VT.paintAddHint
+              ? VT.eraseHint
+              : VT.addHint
             : !hasFloor
               ? VT.tapFloor
               : mode === "remove"
-                ? VT.removeHint
+                ? VT.eraseHint
                 : null);
   // The engine reads the room (its long step): a scan line passes over the photo meanwhile.
   const scanning =

@@ -48,11 +48,12 @@ export async function createAdapter({ base, candidate, variant, cold, reload = f
   const runtime = await fetchAsset(runtimeUrl ? self.location.href : base, runtimeUrl || `ort/${ORT_VERSION}/${WASM_FILE[backend]}`, { cold, reload, onBytes, expect: runtimeFile, requireHash })
   downloads.push({ file: WASM_FILE[backend], bytes: runtime.bytes.length, ms: runtime.ms, transferBytes: runtime.transferBytes })
   ort.env.wasm.wasmBinary = runtime.bytes
-  // StoneX production has no cross-origin isolation → 1 thread. The opt-in isolated preview
-  // (VISION_BENCH_COI=1) measures what threads would buy before anyone changes production headers.
+  // threads need a cross-origin isolated page: Chrome and Edge on a computer are (vercel.json's
+  // Document-Isolation-Policy); elsewhere 1 thread. Checked on a production build: scripts/vision-quality/threads.mjs.
   const threads = self.crossOriginIsolated ? Math.min(4, self.navigator.hardwareConcurrency || 1) : 1
   ort.env.wasm.numThreads = threads
   ort.env.wasm.proxy = false
+  ort.env.wasm.initTimeout = 60000 // threads that never start: an error the app recovers from, not an endless wait
   ort.env.logLevel = 'error'
   const files = {}
   for (const [role, f] of Object.entries(variant.files)) {

@@ -48,7 +48,7 @@ const FAQ: [string, string][] = [
   ],
 ];
 
-// The hero's results, one per demo stone (in DEMO_STONES' order): public/vision-demo/result-hall-*.jpg
+// The hero's results, one per demo stone (in DEMO_STONES' order): public/vision-demo/result2-hall-*.jpg
 const HERO_RESULT = ["statuarietto", "azul", "black-galaxy", "calacatta-gold"];
 const HERO_SIZES = "(min-width: 64rem) 55vw, 100vw";
 // a wide photo filling a tall frame on phones: nearly twice the screen's width
@@ -137,7 +137,7 @@ export default function StoneVisionPage() {
                 name: st.name,
                 type: st.type,
                 swatch: thumb(st.thumbUrl, 128),
-                after: result(`result-hall-${HERO_RESULT[k]}`, HERO_SIZES, k === 0),
+                after: result(`result2-hall-${HERO_RESULT[k]}`, HERO_SIZES, k === 0),
               }))}
             />
             <figcaption className="x-label">Made by StoneVision · drag to compare</figcaption>
@@ -180,7 +180,7 @@ export default function StoneVisionPage() {
               img: pic(`/stone/${file}.jpg`, w, h, "(min-width: 64rem) 16vw, 40vw"),
             }))}
             room={room("room-living", STORY_SIZES)}
-            laid={result("result-living-statuarietto", STORY_SIZES)}
+            laid={result("result2-living-statuarietto", STORY_SIZES)}
           />
         </section>
 

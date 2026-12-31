@@ -46,7 +46,7 @@ export class VisionRenderer {
     this.lost = false
     this.state = {
       hinv: [1, 0, 0, 0, 1, 0, 0, 0, 1], origin: [0, 0], rot: [1, 0], joint: 0.2, jointDark: 0.4, inset: 0.003,
-      exposure: 1, shadeMix: 1, mode: 0, tint: [0.85, 0.55, 0.12],
+      exposure: 1, light: [1, 1, 1], gloss: 0, shadeMix: 1, mode: 0, tint: [0.85, 0.55, 0.12],
     }
     this.table = { rect: new Float32Array(MAX_SLABS * 4), uvA: new Float32Array(MAX_SLABS * 4), uvB: new Float32Array(MAX_SLABS * 4), count: 0 }
     this.fill = { rows: new Int32Array(MAX_SLABS), count: 0, origin: [0, 0], size: [1, 1], tile: [0, 0], fit: [1, 1], shift: 0, vein: 0, only: 0 }
@@ -77,7 +77,7 @@ export class VisionRenderer {
     this.prog = prog
     this.vao = gl.createVertexArray()
     this.loc = {}
-    for (const n of ['u_room', 'u_mask', 'u_slabs', 'u_shade', 'u_size', 'u_hinv', 'u_origin', 'u_rot', 'u_rect', 'u_uvA', 'u_uvB', 'u_count', 'u_fillCount', 'u_fillRow', 'u_fillOrigin', 'u_fillSize', 'u_tile', 'u_fit', 'u_fillShift', 'u_vein', 'u_fillOnly', 'u_joint', 'u_jointDark', 'u_inset', 'u_exposure', 'u_shadeMix', 'u_mode', 'u_tint']) {
+    for (const n of ['u_room', 'u_mask', 'u_slabs', 'u_shade', 'u_mirror', 'u_gloss', 'u_size', 'u_hinv', 'u_origin', 'u_rot', 'u_rect', 'u_uvA', 'u_uvB', 'u_count', 'u_fillCount', 'u_fillRow', 'u_fillOrigin', 'u_fillSize', 'u_tile', 'u_fit', 'u_fillShift', 'u_vein', 'u_fillOnly', 'u_joint', 'u_jointDark', 'u_inset', 'u_exposure', 'u_shadeMix', 'u_mode', 'u_tint']) {
       this.loc[n] = gl.getUniformLocation(prog, n)
     }
     this.aniso = gl.getExtension('EXT_texture_filter_anisotropic')
@@ -261,14 +261,21 @@ export class VisionRenderer {
     T.count = list.length
   }
 
-  /** Room light relative to the floor's typical light (Float32, any small size). */
-  setShading({ field, width, height, exposure, shadeMix }) {
+  /**
+   * Room light relative to the floor's typical light (Float32, any small size), the light's colour (`tint`), and what a
+   * polished floor mirrors (`mirror`: RGBA bytes at the same size, null = nothing) times the stone's `gloss` (0–1).
+   */
+  setShading({ field, width, height, exposure, shadeMix, tint, mirror, gloss }) {
     const gl = this.gl
     if (field) {
       if (field.length !== width * height) throw new RendererError('BAD_SHADING')
       this.#texture('shade', () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, width, height, 0, gl.RED, gl.FLOAT, field))
+      const m = mirror?.length === width * height * 4 ? mirror : null
+      this.#texture('mirror', () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, m ? width : 1, m ? height : 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, m || new Uint8Array(4)))
     }
     if (Number.isFinite(exposure)) this.state.exposure = exposure
+    if (tint) this.state.light = tint
+    if (Number.isFinite(gloss)) this.state.gloss = gloss
     if (Number.isFinite(shadeMix)) this.state.shadeMix = shadeMix
   }
 
@@ -305,6 +312,7 @@ export class VisionRenderer {
     bind(1, 'mask', 'u_mask')
     bind(2, 'slabs', 'u_slabs', gl.TEXTURE_2D_ARRAY)
     bind(3, 'shade', 'u_shade')
+    bind(4, 'mirror', 'u_mirror')
     gl.uniform2f(this.loc.u_size, this.size[0], this.size[1])
     gl.uniformMatrix3fv(this.loc.u_hinv, false, colMajor(s.hinv))
     gl.uniform2f(this.loc.u_origin, s.origin[0], s.origin[1])
@@ -325,7 +333,8 @@ export class VisionRenderer {
     gl.uniform1f(this.loc.u_joint, s.joint)
     gl.uniform1f(this.loc.u_jointDark, s.jointDark)
     gl.uniform1f(this.loc.u_inset, s.inset)
-    gl.uniform1f(this.loc.u_exposure, s.exposure)
+    gl.uniform3f(this.loc.u_exposure, s.exposure * s.light[0], s.exposure * s.light[1], s.exposure * s.light[2])
+    gl.uniform1f(this.loc.u_gloss, s.gloss)
     gl.uniform1f(this.loc.u_shadeMix, s.shadeMix)
     gl.uniform1i(this.loc.u_mode, { after: 0, before: 1, selection: 2, light: 3, layout: 4 }[view] ?? 0)
     gl.uniform3f(this.loc.u_tint, s.tint[0], s.tint[1], s.tint[2])

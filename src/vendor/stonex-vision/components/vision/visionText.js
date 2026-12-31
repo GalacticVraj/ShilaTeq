@@ -19,11 +19,11 @@ export const VT = {
     room: 'Creating your visualization…',
     stone: 'Preparing your stone…',
   },
-  tapAhead: 'This takes a few seconds. We\'ll look for the floor, or tap it now.',
+  scanSteps: ['Your room', 'The floor', 'Your stone'], // the first wait, under the photo
+  tapAhead: 'A few seconds. You can tap the floor too.',
   tapQueued: 'Got it — your floor comes next',
   tapFloor: 'Tap the floor',
   findFloor: 'Select the floor at the bottom of the photo',
-  tapMore: 'Old floor still showing somewhere? Tap it to add it',
   // a first tap found a flat surface that may not be the floor: it is shown, nothing is laid, the
   // customer decides (session state.floorCheck.ask)
   floorCheck: {
@@ -36,16 +36,14 @@ export const VT = {
     no: 'No, take it off',
     hint: 'Or tap the floor somewhere else.',
   },
-  removeHint: 'Tap anything that is not floor to take it out',
   // while the floor is being corrected: its marks are shown, and a tap on one takes it away
-  editHint: 'Tap a mark to remove it.',
   removeMark: (n) => `Remove mark ${n}`,
   doneEditing: 'Done',
-  // the brush: what a tap can't reach (no model involved, so it works on any phone and any photo)
-  paintFloor: 'Paint floor',
-  eraseFloor: 'Erase',
-  paintAddHint: 'Paint over floor that is missing',
-  paintRemoveHint: 'Paint over anything that is not floor',
+  // Fix floor: a tap reads the photo there, a rub paints by hand (no model involved, so it works on any phone and any photo)
+  fixFloor: 'Fix floor',
+  erase: 'Erase',
+  addHint: 'Tap or rub floor that is missing',
+  eraseHint: 'Tap or rub anything that is not floor',
   // the stone lies the wrong way, or the floor's lines don't match the room's
   turnStone: 'Turn the stone 90°',
   fixPerspective: 'Line up with the room',
@@ -55,7 +53,6 @@ export const VT = {
   floorTools: 'Floor',
   pictureTools: 'Picture',
   add: 'Add floor',
-  remove: 'Remove',
   undo: 'Undo',
   startOver: 'Start over',
   newPhoto: 'New photo',
@@ -85,7 +82,7 @@ export const VT = {
     notNow: 'Not now',
   },
   // the floor was marked without a tap (session autoFound): say so, and how to put it right
-  autoFound: 'Is this your floor? If not, tap Undo, then tap your floor. Tap more of it to add it, or Remove to take something out.',
+  autoFound: 'Is this your floor? If not, tap Fix floor.',
   // the first selection, swapped to the model's next shape for the same spot (session tryAnother)
   tryAnother: 'Try another shape',
   notRight: 'Not the right area?',

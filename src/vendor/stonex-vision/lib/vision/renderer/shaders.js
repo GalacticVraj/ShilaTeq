@@ -50,7 +50,9 @@ uniform int u_fillOnly;          // 1 = cells everywhere
 uniform float u_joint;           // joint width (cm)
 uniform float u_jointDark;       // how dark a joint reads (0–1)
 uniform float u_inset;           // share of each slab edge hidden under the joint (twin edge artefacts)
-uniform float u_exposure;        // stone brightness in this photo
+uniform sampler2D u_mirror;      // what a polished floor mirrors, SRGB8; alpha = how strongly
+uniform float u_gloss;           // 1 polished … 0 matt
+uniform vec3 u_exposure;         // stone brightness in this photo, in the colour of the room's light
 uniform float u_shadeMix;        // 0 = flat light … 1 = the room's light fully
 uniform int u_mode;              // 0 visualisation, 1 original photo, 2 selection preview; dev: 3 light map, 4 layout
 uniform vec3 u_tint;             // selection preview colour (linear)
@@ -177,6 +179,8 @@ void main() {
   // white but keeps its veins, as a camera shows it — instead of a flat white patch. Colour is kept (all channels alike)
   float peak = max(lit.r, max(lit.g, lit.b));
   if (peak > 0.7) lit *= (1.0 - 0.3 * exp(-(peak - 0.7) / 0.3)) / peak;
+  vec4 mirror = texture(u_mirror, uv);
+  lit = mix(lit, mirror.rgb, mirror.a * u_gloss * (1.0 - joint));
 
   // dev layout view: floor no photographed slab covers, as light diagonal stripes over a faded photo
   float t = fract((g.x + g.y) / 18.0);
