@@ -250,6 +250,12 @@ export function estimateFloorCamera({ segments, mask, maskW, maskH, width, heigh
   const floorLines = final.families[1] + final.families[2]
   if (floorLines < 0.1 * L) yaw = 0
 
+  // one bundle of lines across the view and nothing else (a parapet, a hedge, a terrace seen from above): it fits any
+  // tilt at all, so it says nothing about it — a real ground came out as 66° looking down
+  const [up, ahead, along] = final.families, main = final.vps[ahead > along ? 1 : 2]
+  const meet = Math.abs(main[2]) > 1e-9 ? Math.hypot(main[0] / main[2] - cx, main[1] / main[2] - cy) : Infinity
+  if (Math.max(ahead, along) > 0.85 * (up + ahead + along) && meet > 3 * L) return fallback('ONE_DIRECTION')
+
   const R = cameraRotation(pitch, roll)
   const horizonRaw = lineOfNormal([R[2], R[5], R[8]], f, cx, cy)
   const hn = Math.hypot(horizonRaw[0], horizonRaw[1]) || 1

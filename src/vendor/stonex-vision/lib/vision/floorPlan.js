@@ -203,17 +203,25 @@ function slotIn(row, x0, x1) {
  *    photo — so with few slabs, they are where the customer looks; with enough, the floor is full.
  *  • A position with no visible floor in it uses no slab. When the slabs run out, the remaining
  *    visible floor is left uncovered and counted (typical-size positions) — never filled with repeats.
+ *  • `uniform` (the rest of the floor is filled with repeats): every slab is laid at the shortest one's length, its far end
+ *    trimmed, so the real slabs and the repeats beside them share one grid — no odd slivers between them.
  * @param {{ slabs: Array (usable, in order), featuredId, floor: ReturnType<sampleFloor>, maxSlabs?, minInViewCm2? }} p
  */
-export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.maxSlabs, minInViewCm2 = 40, anchor = null }) {
+export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.maxSlabs, minInViewCm2 = 40, anchor = null, uniform = false }) {
   if (!slabs.length || !floor?.extent) return null
   const fIdx = Math.max(0, slabs.findIndex((s) => s.slabId === featuredId))
   // the picked slab first, then the recorded order on from it, wrapping
   const sequence = [...slabs.slice(fIdx), ...slabs.slice(0, fIdx)].map((s) => ({ slab: s, fp: slabFootprint(s) }))
   const depth = Math.min(...sequence.map((q) => q.fp.shortCm))
-  const lengths = sequence.map((q) => q.fp.longCm).sort((a, b) => a - b)
+  const common = uniform ? Math.min(...sequence.map((q) => q.fp.longCm)) : null
+  const laidLen = (q) => common ?? q.fp.longCm
+  const lengths = sequence.map(laidLen).sort((a, b) => a - b)
   const typical = lengths[lengths.length >> 1]
-  const lenF = sequence[0].fp.longCm
+  const lenF = laidLen(sequence[0])
+  const slabCm2 = typical * depth
+  // a position showing under a tenth of a slab is an edge strip: cut from a slab, not a slab of its own — laid (drawn), but
+  // not listed or counted as shown, and later strips are cut from the same slab while it lasts (the picked slab always goes down)
+  const minLaidCm2 = Math.max(minInViewCm2, 0.1 * slabCm2)
   // the picked slab where the photo shows it best; every course lines up with it
   const [ax, ay] = anchor || bestAnchor(floor, lenF, depth)
   const band = (c) => [ay - depth / 2 + c * depth, ay + depth / 2 + c * depth]
@@ -228,7 +236,7 @@ export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.max
     if (floor.pts[i] > s[1]) s[1] = floor.pts[i]
   }
   if (!rows.has(0)) { rows.set(0, []); span.set(0, [0, 0]) }
-  let next = 0
+  let next = 0, offcut = null // the slab edge strips are being cut from, and its area not cut yet
   const placements = [], phantoms = []
   const upcoming = () => (next < sequence.length && placements.length < maxSlabs ? sequence[next] : null)
   const take = (rect, c, seen, featured = false) => {
@@ -245,7 +253,7 @@ export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.max
   Object.assign(front.get(0), { started: true, right: ax + lenF / 2, left: ax - lenF / 2 })
   const order = [...rows.keys()].sort((a, b) => Math.abs(a) - Math.abs(b) || a - b)
   for (let guard = 0; guard < 4000; guard++) {
-    const len = upcoming()?.fp.longCm ?? typical
+    const len = upcoming() ? laidLen(upcoming()) : typical
     // the open positions: a course's centre (not started yet), or its right / left end, while the
     // course still has visible floor beyond it. Ranked by how much of the PHOTO each fills (samples
     // ∝ pixels), not floor area: a far pixel is much more floor, but the customer looks at the near
@@ -263,6 +271,7 @@ export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.max
       }
     }
     if (!best) break
+    if (!upcoming() && !offcut && phantoms.length >= 200) break // a stadium: the open positions are only counted, never drawn
     const f = front.get(best.c)
     if (best.side === 'centre') Object.assign(f, { started: true, right: best.x1, left: best.x0 })
     else if (best.side === 'right') f.right = best.x1
@@ -270,14 +279,34 @@ export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.max
     // no visible floor there: the position is passed over, no slab spent
     if (best.seen < minInViewCm2) continue
     const [y0, y1] = band(best.c)
-    take([best.x0, y0, best.x1, y1], best.c, best.seen)
+    const rect = [best.x0, y0, best.x1, y1]
+    if (best.seen >= minLaidCm2) take(rect, best.c, best.seen)
+    // ponytail: offcut budget by area only (no cut geometry or saw kerf); a per-strip fit if it ever undercounts
+    else if (offcut && offcut.left >= best.seen && placements.length < maxSlabs) {
+      offcut.left -= best.seen
+      placements.push({ q: offcut.q, rect, course: best.c, featured: false, floorCm2: best.seen, cut: true })
+    } else {
+      const n = placements.length
+      take(rect, best.c, best.seen)
+      if (placements.length > n) {
+        placements[n].cut = true
+        offcut = { q: placements[n].q, left: laidLen(placements[n].q) * depth - best.seen }
+      }
+    }
   }
   // coverage: what the photographed slabs cover, what is left — and why
   let covered = 0
   for (const p of placements) covered += p.floorCm2
-  const shown = placements.filter((p) => p.floorCm2 >= minInViewCm2 || p.featured).length
-  const missing = phantoms.filter((p) => p.reason === 'no-slabs' && p.floorCm2 >= minInViewCm2).length // the block ran out
-  const beyond = phantoms.filter((p) => p.reason === 'limit' && p.floorCm2 >= minInViewCm2).length // more than can be drawn at once
+  const shown = placements.filter((p) => !p.cut && (p.floorCm2 >= minInViewCm2 || p.featured)).length
+  // how many slabs the visible floor takes: its area over one laid slab's (an edge strip is cut from a slab, not a slab of
+  // its own — counting every position touched made a floor of 4 slabs take 9). An estimate, never a quantity to order.
+  const needed = Math.max(1, Math.ceil(floor.areaCm2 / slabCm2 - 0.02))
+  // visible floor left bare: at least one more slab, and no fewer than the bare area takes (the centred layout cuts
+  // slabs at the edges, so `needed - shown` alone can be 0 with a third of the floor bare)
+  const bareCm2 = Math.max(0, floor.areaCm2 - covered)
+  const short = Math.max(1, needed - shown, Math.ceil(bareCm2 / slabCm2 - 0.02))
+  const missing = next >= sequence.length && bareCm2 >= minLaidCm2 ? short : 0 // the block ran out
+  const beyond = !missing && phantoms.some((p) => p.reason === 'limit') ? short : 0 // more than can be drawn at once
   const out = placements.map((p, i) => {
     const { slab, fp } = p.q
     const trim = Math.max(0, fp.shortCm - depth)
@@ -285,11 +314,11 @@ export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.max
       i, layer: i, slabId: slab.slabId, slabCode: slab.slabCode || null, slabNo: slab.slabNo ?? slabNumber(slab.slabCode),
       blockId: slab.blockId || null, twinId: slab.twin?.id || null, twinUrl: slab.twin?.url || null, twinGrade: slab.twin?.grade || null, status: slab.status || null,
       lengthFt: slab.lengthFt ?? null, widthFt: slab.widthFt ?? null, // as recorded (the laid size is longCm × depth)
-      featured: p.featured, course: p.course, rect: p.rect,
+      featured: p.featured, cut: !!p.cut, course: p.course, rect: p.rect,
       longCm: fp.longCm, shortCm: fp.shortCm, trimCm: Math.round(trim * 10) / 10, sizeSource: fp.sizeSource, mismatch: fp.mismatch, rot90: fp.rot90,
       // twin uv: its stored image runs long side along u (portrait twins stored a quarter turn round),
       // so local x → u over the whole length, local y → v over the part kept after the trim
-      uv: { o: [0, 0], ax: [1, 0], ay: [0, depth / fp.shortCm] },
+      uv: { o: [0, 0], ax: [laidLen(p.q) / fp.longCm, 0], ay: [0, depth / fp.shortCm] },
       floorCm2: Math.round(p.floorCm2), inView: p.floorCm2 >= minInViewCm2 || p.featured,
     }
   })
@@ -301,10 +330,11 @@ export function planFloor({ slabs, featuredId, floor, maxSlabs = PLAN_LIMITS.max
     placements: out, phantoms,
     coverage: {
       floorCm2: Math.round(floor.areaCm2), coveredCm2: Math.round(covered), uncoveredCm2: Math.max(0, Math.round(floor.areaCm2 - covered)),
-      shown, needed: shown + missing + beyond, missing, beyond,
+      shown, needed, missing, beyond,
       spare: sequence.length - next, // usable slabs this floor did not need (or could not show)
     },
-    exactSizes: visible.every((p) => p.sizeSource === 'inventory'),
+    // a slab whose photo isn't the shape of its recorded size is laid at the photo's shape: not exact
+    exactSizes: visible.every((p) => p.sizeSource === 'inventory' && !(p.mismatch > LAYOUT_LIMITS.maxMismatch)),
   }
 }
 

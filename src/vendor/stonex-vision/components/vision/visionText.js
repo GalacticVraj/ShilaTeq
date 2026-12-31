@@ -19,11 +19,11 @@ export const VT = {
     room: 'Creating your visualization…',
     stone: 'Preparing your stone…',
   },
-  tapAhead: 'This takes a few seconds. We\'ll look for the floor, or tap it now.',
+  scanSteps: ['Your room', 'The floor', 'Your stone'], // the first wait, under the photo
+  tapAhead: 'A few seconds. You can tap the floor too.',
   tapQueued: 'Got it — your floor comes next',
   tapFloor: 'Tap the floor',
   findFloor: 'Select the floor at the bottom of the photo',
-  tapMore: 'Old floor still showing somewhere? Tap it to add it',
   // a first tap found a flat surface that may not be the floor: it is shown, nothing is laid, the
   // customer decides (session state.floorCheck.ask)
   floorCheck: {
@@ -36,12 +36,14 @@ export const VT = {
     no: 'No, take it off',
     hint: 'Or tap the floor somewhere else.',
   },
-  removeHint: 'Tap anything that is not floor to take it out',
-  // the brush: what a tap can't reach (no model involved, so it works on any phone and any photo)
-  paintFloor: 'Paint floor',
-  eraseFloor: 'Erase',
-  paintAddHint: 'Paint over floor that is missing',
-  paintRemoveHint: 'Paint over anything that is not floor',
+  // while the floor is being corrected: its marks are shown, and a tap on one takes it away
+  removeMark: (n) => `Remove mark ${n}`,
+  doneEditing: 'Done',
+  // Fix floor: a tap reads the photo there, a rub paints by hand (no model involved, so it works on any phone and any photo)
+  fixFloor: 'Fix floor',
+  erase: 'Erase',
+  addHint: 'Tap or rub floor that is missing',
+  eraseHint: 'Tap or rub anything that is not floor',
   // the stone lies the wrong way, or the floor's lines don't match the room's
   turnStone: 'Turn the stone 90°',
   fixPerspective: 'Line up with the room',
@@ -51,7 +53,6 @@ export const VT = {
   floorTools: 'Floor',
   pictureTools: 'Picture',
   add: 'Add floor',
-  remove: 'Remove',
   undo: 'Undo',
   startOver: 'Start over',
   newPhoto: 'New photo',
@@ -81,16 +82,36 @@ export const VT = {
     notNow: 'Not now',
   },
   // the floor was marked without a tap (session autoFound): say so, and how to put it right
-  autoFound: 'Is this your floor? If not, tap Undo, then tap your floor. Tap more of it to add it, or Remove to take something out.',
+  autoFound: 'Is this your floor? If not, tap Fix floor.',
   // the first selection, swapped to the model's next shape for the same spot (session tryAnother)
   tryAnother: 'Try another shape',
   notRight: 'Not the right area?',
   shapeOf: (at, of) => `${at} of ${of}`,
   shapeShown: (at, of) => `Shape ${at} of ${of} shown`,
-  // scale: a preview needs no measurement; size and fill are optional ("Adjust appearance")
+  // scale: a preview needs no measurement; size and turning are optional
   previewScale: 'Preview scale',
   entered: 'Scaled to your measurement',
-  adjust: 'Adjust appearance',
+  adjust: 'Size and angle',
+  rotate: 'Rotate',
+  moreOptions: 'More options',
+  // how the floor is laid (LayingPanel, laying.js LAYOUTS)
+  laying: {
+    title: 'Floor pattern',
+    names: { slab: 'Full slabs', book: 'Book-match', square: 'Square tiles', diagonal: 'Diagonal tiles', long: 'Long tiles', staggered: 'Staggered tiles' },
+    feet: (t) => `${t} ft`,
+    tooBig: 'This tile is bigger than the slab, so full slabs are shown.',
+  },
+  design: {
+    tiles: (size) => `Design preview: ${size} ft tiles cut from this stone's own slab photos. The final pieces may differ.`,
+    book: 'Design preview: every second slab is mirrored. The final slabs may differ.',
+    tilesNeeded: (n) => `From the distance you entered, this floor takes about ${n} tiles, before cutting waste.`,
+  },
+  // choosing among many stones (StonePicker, lib/vision/pick.js)
+  pick: {
+    search: 'Search your stones', placeholder: 'Search name, code, colour', any: { type: 'Any type', colour: 'Any colour', finish: 'Any finish' },
+    recent: 'Tried recently', allStones: 'All stones', slabs: (n) => `${n} slabs`, none: 'No stone matches that.', clear: 'Clear the search',
+    more: (n) => `Show more (${n} left)`,
+  },
   stoneSize: 'Stone size',
   smaller: 'Smaller',
   larger: 'Larger',
@@ -146,6 +167,7 @@ export const VT = {
     PHOTO_TOO_SMALL: 'This photo is too small. Please choose a clearer room photo with the floor visible.',
     PHOTO_TOO_WIDE: 'This photo is too wide or too tall (a panorama?). Please choose a normal photo of the room with the floor visible.',
     SEGMENTER_UNAVAILABLE: 'The floor finder could not start on this phone. Reload the page to try again.',
+    REMOVE_FAILED: 'That mark could not be removed, so the floor is as it was. Tap Start over to mark it again.',
     UNDO_FAILED: 'That could not be undone. Tap Start over, or choose your photo again.',
     RESET_FAILED: 'That could not be cleared. Please choose your photo again.',
     TAP_OUTSIDE: 'That was outside the photo. Tap on the floor in your photo.',
@@ -216,8 +238,6 @@ export const VT = {
     slabButton: (code) => (code ? `See slab ${code} in your space` : 'See this slab in your space'),
     title: 'StoneVision',
     subtitle: 'Photograph a floor and lay your actual slabs on it. The photo stays on this device.',
-    back: 'Back to Inventory',
-    backToStone: 'Back to the stone',
     checking: 'Checking StoneVision for your business…',
     off: 'StoneVision isn\'t switched on for your business. Ask StoneX to switch it on.',
     checkFailed: 'StoneVision\'s access could not be checked.',
@@ -243,12 +263,30 @@ export const VT = {
   availability: { available: 'Available', reserved: 'Reserved', sold: 'Sold', damaged: 'Damaged', unknown: '—' },
   // one photo for a set of identical slabs (lib/vision/stones oneStonePerSet)
   alike: (n) => `${n} identical slab${n === 1 ? '' : 's'} for sale`,
+  alikeShort: (n) => `${n} alike`,
   photoOf: (code) => `Photo of ${code}, an identical slab from the same bundle`,
   photoFromBlock: 'Photo of the block these slabs were cut from: the polished slab may look a little different',
 }
 
+/**
+ * The length typed in the measure box, in cm, or null when it can't be read in full (never a part of it: parseFloat read
+ * 6' 7" as 6 ft). A number in `unit` (a decimal comma too: 2,0066; 1,500 could be thousands, so it is refused), or feet
+ * and inches whatever the unit: 6' 7", 6 ft 7 in, 6'7, 7".
+ */
+export function typedLengthCm(text, unit) {
+  let t = String(text ?? '').trim()
+  const comma = /^(\d*),(\d+)$/.exec(t)
+  if (comma) t = comma[2].length === 3 ? '' : `${comma[1]}.${comma[2]}`
+  const num = String.raw`(\d+(?:\.\d*)?|\.\d+)`, feet = String.raw`\s*(?:'|’|ft|feet|foot)\.?\s*`, inch = String.raw`\s*(?:"|”|''|in|inch|inches)\.?`
+  let m, cm = null
+  if ((m = new RegExp(`^${num}$`).exec(t))) cm = Number(m[1]) * ({ ft: 30.48, m: 100, cm: 1 }[unit] ?? NaN)
+  else if ((m = new RegExp(`^${num}${feet}(?:${num}(?:${inch})?)?$`, 'i').exec(t))) cm = Number(m[1]) * 30.48 + Number(m[2] || 0) * 2.54
+  else if ((m = new RegExp(`^${num}${inch}$`, 'i').exec(t))) cm = Number(m[1]) * 2.54
+  return cm > 0 && Number.isFinite(cm) ? cm : null
+}
+
 /** "9 × 5 ft" from feet values (either may be missing). */
 export function sizeText(lengthFt, widthFt) {
-  const s = [lengthFt, widthFt].filter((v) => v != null && Number(v) > 0).map((v) => Number(v).toFixed(Number(v) % 1 ? 1 : 0))
+  const s = [lengthFt, widthFt].filter((v) => v != null && Number(v) > 0).map((v) => String(+Number(v).toFixed(2))) // as the stone page prints it (10' 3" = 10.25)
   return s.length ? `${s.join(' × ')} ft` : '—'
 }

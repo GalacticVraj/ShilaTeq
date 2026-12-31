@@ -1,11 +1,11 @@
-import { stoneMeanLin } from "@/vendor/stonex-vision/lib/vision/lighting.js";
+import { veinStrength, VEINED_AT } from "@/vendor/stonex-vision/lib/vision/lighting.js";
 
 /** The live demo's rooms: free Unsplash photos (Unsplash License), not anyone's real enquiry. */
 export const DEMO_ROOMS = [
   {
     id: "living",
     src: "/vision-demo/room-living.jpg",
-    result: "/vision-demo/result-living-statuarietto.jpg", // shown before the demo starts
+    result: "/vision-demo/result2-living-statuarietto.jpg", // shown before the demo starts
     floor: "/vision-demo/floor-living.png", // its floor, found beforehand by the model (genfloors)
     label: "Living room",
     credit: "Steven Ungermann / Unsplash",
@@ -13,7 +13,7 @@ export const DEMO_ROOMS = [
   {
     id: "hall",
     src: "/vision-demo/room-hall.jpg",
-    result: "/vision-demo/result-hall-statuarietto.jpg",
+    result: "/vision-demo/result2-hall-statuarietto.jpg",
     floor: "/vision-demo/floor-hall.png",
     label: "Open hall",
     credit: "Salvo Media / Unsplash",
@@ -121,8 +121,8 @@ export const DEMO_STONES = [
 export type DemoStone = (typeof DEMO_STONES)[number];
 
 /**
- * StoneX's loadStoneImage (src/lib/vision/stones.js, eb9a0d8), verbatim but for types: decode a
- * slab photo for the GPU and measure its mean linear luminance for the exposure match.
+ * StoneX's loadStoneImage (src/lib/vision/stones.js, c4daa14), verbatim but for types: decode a
+ * slab photo for the GPU and see whether its veins run one way.
  */
 export async function loadStoneImage(url: string, { maxSide = 4096 } = {}) {
   const img = new Image();
@@ -146,7 +146,7 @@ export async function loadStoneImage(url: string, { maxSide = 4096 } = {}) {
   probe.height = Math.max(1, Math.round(h * ps));
   const ctx = probe.getContext("2d", { willReadFrequently: true })!;
   ctx.drawImage(img, 0, 0, probe.width, probe.height);
-  const meanLin = stoneMeanLin(ctx.getImageData(0, 0, probe.width, probe.height), 1);
+  const small = ctx.getImageData(0, 0, probe.width, probe.height);
   return {
     bitmap,
     width: bitmap.width,
@@ -154,7 +154,7 @@ export async function loadStoneImage(url: string, { maxSide = 4096 } = {}) {
     naturalWidth: w,
     naturalHeight: h,
     resampled: k < 1,
-    meanLin,
+    veined: veinStrength(small) >= VEINED_AT,
   };
 }
 

@@ -23,7 +23,7 @@ const ortWasmUrl = `${VISION_ASSET_BASE}ort/1.30.0/ort-wasm-simd-threaded.wasm`
 const LIGHT_EDGE = 640 // light is low-frequency: measured on a small copy (fast on phones)
 import { analysisGray, detectSegments } from './geometry/lines.js'
 import { estimateFloorCamera } from './geometry/vanishing.js'
-import { floorLighting } from './lighting.js'
+import { floorLighting, roomLight, floorMirror } from './lighting.js'
 
 /** Classify a failure so the caller can drop a tier (out of memory, GPU lost) or just retry. */
 export function failureKind(err) {
@@ -316,7 +316,7 @@ export function createVisionCore({ emit = () => {}, open = openSegmenter, produc
      * The original floor's light, relative to its typical level (measured on a ≤640 px copy).
      * `hinv` (render px → floor cm) lets the smoothing work in sizes on the floor.
      */
-    lighting({ hinv = null, ...opts } = {}) {
+    lighting({ hinv = null, focalPx = null, ...opts } = {}) {
       requireImage()
       const { width: W, height: H } = maskSize
       if (!lightImg) {
@@ -324,7 +324,12 @@ export function createVisionCore({ emit = () => {}, open = openSegmenter, produc
         lightImg = resizeImage(analysis.img, lw, lh)
       }
       const mask = last ? resizeMask(last.mask, W, H, lightImg.width, lightImg.height) : new Uint8Array(lightImg.width * lightImg.height)
-      return floorLighting(lightImg, mask, { ...opts, hinv, renderWidth: W })
+      const { width: w } = lightImg, k = W / w // render px per light px
+      return {
+        ...floorLighting(lightImg, mask, { ...opts, hinv, renderWidth: W }),
+        room: roomLight(lightImg, mask),
+        mirror: hinv && focalPx ? floorMirror(lightImg, mask, { hinv: hinv.map((v, i) => (i % 3 === 2 ? v : v * k)), focal: focalPx / k }) : null,
+      }
     },
 
     status() {

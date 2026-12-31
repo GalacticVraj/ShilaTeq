@@ -16,8 +16,8 @@
 //     → relative to the floor's typical light (1 = typical).
 // A strongly patterned old floor (a checkerboard) can't be told apart from light at the pattern's
 // scale: then only the broad light is used.
-// The renderer multiplies the actual stone by it. Scalar luminance only — the room's light colour
-// is not transferred (no lighting simulator), so the stone keeps its true colour.
+// The renderer multiplies the actual stone by it, by how bright the room is and a little of its light's colour
+// (roomLight), and adds what a polished floor mirrors (floorMirror).
 
 export const LIGHTING_DEFAULTS = Object.freeze({
   cleanRadius: 1, // px at the light size: thin dark AND bright marks of the old floor go first
@@ -40,9 +40,9 @@ export const LIGHTING_DEFAULTS = Object.freeze({
   clipHi: 0.985,
   minShade: 0.12,
   maxShade: 2.2, // the light's cap; darkening applies below it (see floorLighting)
-  exposureMin: 0.8, // a dark floor in the photo is the old floor's colour, not the room's light: it must not darken a white marble
-  exposureMax: 1.1,
   maxSigmaPx: 96,
+  sun: [1.15, 1.7], // × the room's light-coloured walls: floor brighter than that is in direct light, whatever its pattern
+  sunMaxShare: 0.15, // … unless so much of it is that it is simply a bright floor
 })
 
 const SRGB_LIN = new Float32Array(256)
@@ -361,6 +361,22 @@ export function floorLighting(img, mask, opts = {}) {
     const v = Number.isNaN(logField[i]) ? 1 : Math.exp(Math.min(base[i] - ref + Math.max(k, 0), logCap) + Math.min(k, 0))
     field[i] = v < o.minShade ? o.minShade : v
   }
+  // direct sun (or a lamp's pool): brighter than a white wall in the same room, so it can't be the old floor's own tone.
+  // The steps above drop it on a patterned floor, and clip it where it is small: put back here, at the light's cap
+  const wall = o.wall ?? 0.75 * roomLight(img, on).level
+  const sun = new Float32Array(n)
+  let sunny = 0, all = 0
+  for (let i = 0; i < n; i++) {
+    if (!on[i]) continue
+    all++
+    const u = Math.min(1, Math.max(0, (Y[i] / wall - o.sun[0]) / (o.sun[1] - o.sun[0])))
+    sun[i] = u * u * (3 - 2 * u)
+    sunny += sun[i]
+  }
+  if (sunny > 0 && sunny < o.sunMaxShare * all) {
+    const soft = binomial(openOnFloor(sun, on, w, h, 1), w, h)
+    for (let i = 0; i < n; i++) if (on[i] && field[i] < o.maxShade) field[i] += soft[i] * (o.maxShade - field[i])
+  }
   const inMask = []
   let floorPx = 0
   for (let i = 0; i < n; i++) {
@@ -372,25 +388,127 @@ export function floorLighting(img, mask, opts = {}) {
   return { field, fw: w, fh: h, meanLin: Math.exp(ref), p10, p90, coverage: floorPx / n, pattern: Math.round(pattern * 100) / 100 }
 }
 
-/** Mean linear luminance of the stone twin (sampled). */
-export function stoneMeanLin(img, step = 7) {
-  let s = 0, n = 0
-  for (let i = 0; i < img.width * img.height; i += step) {
-    const j = i * 4
-    s += 0.2126 * SRGB_LIN[img.data[j]] + 0.7152 * SRGB_LIN[img.data[j + 1]] + 0.0722 * SRGB_LIN[img.data[j + 2]]
-    n++
+/**
+ * Do this stone's veins run one way? 0 (plain, speckled, or swirling every way) … 1 (one clear direction): how much the
+ * photo's shading changes along one line more than any other (structure tensor), times how strong the pattern is.
+ * Used only when the yard recorded nothing about the veins. `img`: a small copy (≈ 96 px).
+ */
+export function veinStrength({ width: w, height: h, data }) {
+  if (w < 8 || h < 8) return 0
+  const L = new Float32Array(w * h)
+  for (let i = 0; i < w * h; i++) L[i] = (0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]) / 255
+  let xx = 0, yy = 0, xy = 0, n = 0
+  for (let y = 2; y < h - 2; y++) {
+    for (let x = 2; x < w - 2; x++) {
+      const i = y * w + x
+      const gx = L[i + 1] - L[i - 1] + 0.5 * (L[i + 1 + w] - L[i - 1 + w] + L[i + 1 - w] - L[i - 1 - w])
+      const gy = L[i + w] - L[i - w] + 0.5 * (L[i + w + 1] - L[i - w + 1] + L[i + w - 1] - L[i - w - 1])
+      xx += gx * gx; yy += gy * gy; xy += gx * gy; n++
+    }
   }
-  return n ? s / n : 0
+  const total = xx + yy
+  if (!(total > 0)) return 0
+  const oneWay = Math.hypot(xx - yy, 2 * xy) / total
+  return oneWay * Math.min(1, Math.sqrt(total / n) / 0.06)
+}
+export const VEINED_AT = 0.25
+
+/**
+ * The room's own light, from everything in the photo that is NOT the floor (walls, curtains, furniture): a dark old
+ * floor says nothing about how bright the room is.
+ *   level: 0–1.05, how bright a light-coloured surface looks here (≈ 0.75: a normally lit room; 0.2: a dim one)
+ *   tint: the light's colour (luminance 1), from the brightest near-neutral surfaces — half of it, at most ±8 %: enough
+ *     to sit in a warm or bluish photo, too little to change which stone it is.
+ * Burnt-out windows and lamps are left out.
+ */
+export function roomLight({ width, height, data }, mask) {
+  const px = []
+  const step = Math.max(1, Math.floor((width * height) / 20000))
+  for (let i = 0; i < Math.floor(width * height * 0.8); i += step) {
+    if (mask[i]) continue
+    const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2], hi = Math.max(r, g, b)
+    if (hi > 246) continue
+    const c = [SRGB_LIN[r], SRGB_LIN[g], SRGB_LIN[b]]
+    px.push({ Y: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], grey: hi - Math.min(r, g, b) < 0.25 * hi, c })
+  }
+  if (px.length < 200) return { level: 0.75, tint: [1, 1, 1] }
+  px.sort((a, b) => a.Y - b.Y)
+  const level = Math.min(1.05, px[Math.floor(px.length * 0.85)].Y / 0.75)
+  const wall = px.slice(Math.floor(px.length * 0.75)).filter((p) => p.grey)
+  if (wall.length < 0.03 * px.length) return { level, tint: [1, 1, 1] }
+  const sum = [0, 1, 2].map((k) => wall.reduce((s, p) => s + p.c[k], 0))
+  const Y = 0.2126 * sum[0] + 0.7152 * sum[1] + 0.0722 * sum[2]
+  return { level, tint: Y > 0 ? sum.map((v) => Math.min(1.08, Math.max(0.92, 1 + 0.5 * (v / Y - 1)))) : [1, 1, 1] }
+}
+
+/** How bright the stone is shown: it follows the room, part-way — a dim room dims it, but the stone stays easy to see. */
+export function exposureFor(level) {
+  return Math.round(Math.min(1.05, Math.max(0.4, level ** 0.7)) * 1000) / 1000
+}
+
+/** Does this finish shine? Honed, leathered, flamed… don't; nothing recorded: polished, as most slabs are. */
+export const glossOf = (finish) => (/hon|leath|matt|flam|brush|river|rough|antiq|sand|natural|unpol/i.test(finish || '') ? 0 : 1)
+
+const SHINE = 0.7 // share of a perfect polish kept, so a dark stone still reads dark (by eye, real rooms)
+
+/** Box blur of an RGBA float plane, premultiplied by alpha, along one axis. */
+function blurAxis(src, w, h, r, across) {
+  const out = new Float32Array(src.length), step = across ? 4 : 4 * w, len = across ? w : h, lines = across ? h : w
+  for (let l = 0; l < lines; l++) {
+    const at = across ? l * w * 4 : l * 4
+    for (let c = 0; c < 4; c++) {
+      let s = 0
+      for (let k = -r; k < len; k++) {
+        if (k + r < len) s += src[at + (k + r) * step + c]
+        if (k - r - 1 >= 0) s -= src[at + (k - r - 1) * step + c]
+        if (k >= 0) out[at + k * step + c] = s
+      }
+    }
+  }
+  return out
 }
 
 /**
- * How bright the stone is shown in THIS photo: part-way from its catalogue exposure towards the
- * photo's floor level (geometric mean), clamped — a dim photo dims a white marble, a bright one
- * barely lifts a dark granite. The stone's own pattern and colour are untouched.
+ * What a polished floor mirrors, as an sRGB picture (same size) whose alpha is how strongly it does.
+ * For a level camera an upright thing standing on the floor is mirrored exactly about the line where it meets the floor:
+ * the floor pixel at y shows the photo at 2·c − y, c the foot of whatever stands above it in its column. Blurred, as no
+ * floor is a perfect mirror. The strength is Fresnel's for polished stone (n ≈ 1.5): ~4 % straight down, far more at a
+ * shallow angle, so the far floor shines and the floor at your feet hardly does.
+ * ponytail: mirrored along the photo's columns — a camera rolled by more than a few degrees leans the reflection slightly
  */
-export function exposureFor(floorMeanLin, stoneMean, opts = {}) {
-  const o = { ...LIGHTING_DEFAULTS, ...opts }
-  if (!(floorMeanLin > 0) || !(stoneMean > 0)) return 1
-  const k = Math.sqrt(floorMeanLin / stoneMean)
-  return Math.round(Math.min(o.exposureMax, Math.max(o.exposureMin, k)) * 1000) / 1000
+export function floorMirror(img, mask, { hinv, focal }) {
+  const { width: w, height: h, data } = img
+  const raw = new Float32Array(w * h * 4)
+  for (let x = 0; x < w; x++) {
+    const feet = [] // the rows where something above meets the floor, top to bottom
+    for (let y = 1; y < h; y++) {
+      const i = y * w + x
+      if (!mask[i]) continue
+      if (!mask[i - w]) feet.push(y)
+      let k = feet.length - 1
+      let from = k >= 0 ? 2 * feet[k] - 1 - y : -1
+      while (k > 0 && from >= 0 && mask[from * w + x]) from = 2 * feet[--k] - 1 - y // past the top of a low thing: what stands behind it
+      if (k < 0 || (from >= 0 && mask[from * w + x])) continue
+      const j = Math.max(0, from) * w + x
+      for (let c = 0; c < 3; c++) raw[i * 4 + c] = SRGB_LIN[data[j * 4 + c]]
+      raw[i * 4 + 3] = 1
+    }
+  }
+  const r = Math.max(1, Math.round(w / 200))
+  const soft = blurAxis(blurAxis(raw, w, h, r, true), w, h, 2 * r, false)
+  // the floor's normal in camera coordinates: the plane's own w row, back through the lens
+  const n = [focal * hinv[6], focal * hinv[7], 0.5 * w * hinv[6] + 0.5 * h * hinv[7] + hinv[8]]
+  const len = Math.hypot(...n)
+  const out = new Uint8Array(w * h * 4)
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, a = soft[i + 3]
+      if (!(a > 0)) continue
+      const u = (x + 0.5 - 0.5 * w) / focal, v = (y + 0.5 - 0.5 * h) / focal
+      const cos = Math.min(1, Math.max(0, (n[0] * u + n[1] * v + n[2]) / (len * Math.hypot(u, v, 1))))
+      for (let c = 0; c < 3; c++) { const t = soft[i + c] / a; out[i + c] = 255 * (t <= 0.0031308 ? t * 12.92 : 1.055 * t ** (1 / 2.4) - 0.055) }
+      out[i + 3] = mask[y * w + x] ? 255 * SHINE * (0.04 + 0.96 * (1 - cos) ** 5) : 0
+    }
+  }
+  return out
 }
