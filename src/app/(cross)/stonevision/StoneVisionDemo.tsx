@@ -2,13 +2,16 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
   type CSSProperties,
   type PointerEvent,
+  type RefObject,
 } from "react";
 import { VT } from "@/vendor/stonex-vision/components/vision/visionText.js";
+import { traceRoom } from "@/vendor/stonex-vision/lib/vision/scan.js";
 import { DEMO_ROOMS, DEMO_STONES, loadStoneImage, thumb, type DemoStone } from "./demo";
 import { PEOPLE } from "@/components/cross/Contact";
 
@@ -24,7 +27,7 @@ type SvState = {
   gpuLost: boolean;
   pendingTap: boolean;
   autoFound: boolean;
-  photo: { url: string | null; width: number; height: number } | null;
+  photo: { url: string | null; width: number; height: number; file: Blob } | null;
   mask: { coverage: number } | null;
   floorCheck: { ask: string } | null;
   tryAnother: { at: number; of: number } | null; // the first selection's other shapes: the one shown, of how many
@@ -48,6 +51,8 @@ type Session = {
   removeStep(at: number): Promise<unknown>;
   exportImage(o?: { caption?: boolean }): Promise<Blob>;
   dispose(): Promise<unknown>;
+  layIn: boolean;
+  photoCanvas: HTMLCanvasElement | null;
 };
 const STAGES = VT.stages as Record<string, string>;
 const ERRORS = VT.errors as Record<string, string>;
@@ -86,6 +91,28 @@ async function loadFloor(url: string): Promise<Floor | null> {
   }
 }
 
+/** While the engine reads a photo: light passes over it and picks out the room's own outlines (as in StoneX). */
+function Scan({ session, file }: { session: RefObject<Session | null>; file?: Blob }) {
+  const beam = useRef<HTMLCanvasElement>(null);
+  const trace = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const photo = session.current?.photoCanvas;
+    if (!photo?.width || !beam.current || !trace.current) return;
+    traceRoom(photo, beam.current);
+    trace.current.width = beam.current.width;
+    trace.current.height = beam.current.height;
+    trace.current.getContext("2d")?.drawImage(beam.current, 0, 0);
+  }, [session, file]);
+  return (
+    <div className="v-demo__scan" aria-hidden="true">
+      <canvas ref={trace} />
+      <div>
+        <canvas ref={beam} />
+      </div>
+    </div>
+  );
+}
+
 export default function StoneVisionDemo() {
   const stageRef = useRef<HTMLDivElement>(null);
   const holder = useRef<HTMLDivElement>(null);
@@ -99,7 +126,6 @@ export default function StoneVisionDemo() {
     null,
   );
   const strokeRef = useRef<{ id: number; points: number[][]; radius: number } | null>(null);
-  const revealed = useRef<string | null>(null); // the photo whose stone was last revealed
   const [s, setS] = useState<SvState | null>(null);
   const [begun, setBegun] = useState(false); // the visitor has done something (picked a room, a stone, their photo)
   // Until the demo has run itself on the first room, its finished picture covers the stage: no wait is ever seen.
@@ -107,6 +133,7 @@ export default function StoneVisionDemo() {
   const ghostRef = useRef(true);
   const unGhost = () => {
     ghostRef.current = false;
+    if (session.current) session.current.layIn = !reduced(); // from now on a photo's first stone comes down slab by slab
     setGhost(false);
   };
   const [room, setRoom] = useState<string>(DEMO_ROOMS[0].id);
@@ -115,12 +142,9 @@ export default function StoneVisionDemo() {
   const [mode, setMode] = useState<"add" | "remove">("add");
   const [fixing, setFixing] = useState(false); // "Floor not quite right?" is open: the marks can be seen and taken away
   const [saving, setSaving] = useState(false);
-  // the photo over the stage once the floor is found; `go`: the stone is ready, wipe it away
-  const [reveal, setReveal] = useState<{ url: string; go: boolean } | null>(null);
   const [fade, setFade] = useState<{ url: string; out: boolean } | null>(null); // the stone before, fading
 
-  // Each state the engine reports. The first time a photo's floor is found, the photo itself covers the
-  // stage (so nothing half-made shows) and wipes away once the stone is fully laid.
+  // Each state the engine reports. (A photo's first stone comes down slab by slab: the engine's own `layIn`.)
   const onChange = (st: SvState) => {
     setS(st);
     const url = st.photo?.url;
@@ -131,16 +155,11 @@ export default function StoneVisionDemo() {
       !!st.error ||
       (st.phase === "preparing" && st.stage === "analyse" && isLaid(st));
     if (ghostRef.current) {
-      // the run on its own: no wipe; the cover lifts once the live picture is the finished one
-      if (url) revealed.current = url;
+      // the run on its own: the cover lifts once the live picture is the finished one
       if (url && isLaid(st) && ready) unGhost();
       else if (st.error) unGhost();
       return;
     }
-    if (url && isLaid(st) && revealed.current !== url) {
-      revealed.current = url;
-      if (!reduced()) setReveal({ url, go: ready });
-    } else if (ready) setReveal((r) => (r && !r.go ? { ...r, go: true } : r));
   };
 
   // The engine, once: its canvas, its session (which starts downloading the floor finder), the stone.
@@ -305,9 +324,12 @@ export default function StoneVisionDemo() {
               : mode === "remove"
                 ? VT.eraseHint
                 : null);
-  // The engine reads the room (its long step): a scan line passes over the photo meanwhile.
+  // The engine reads the room (its long step): light passes over the photo until the stone comes down.
   const scanning =
-    !ghost && busy && (s?.stage === "analyse" || s?.stage === "floor" || s?.stage === "room");
+    !ghost &&
+    !laid &&
+    busy &&
+    (s?.stage === "analyse" || s?.stage === "floor" || s?.stage === "room");
   // "Try another": the model's next shape for the first selection, with how many there are (as in StoneX)
   const another = s?.tryAnother;
   const anotherButton = another && (
@@ -355,18 +377,6 @@ export default function StoneVisionDemo() {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={DEMO_ROOMS[0].result} alt="" className="v-demo__preview v-demo__ghost" />
         )}
-        {/* The stone just laid: the photo wipes away from left to right, once. */}
-        {reveal && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={reveal.url}
-            alt=""
-            className="v-demo__reveal"
-            data-go={reveal.go ? "" : undefined}
-            onAnimationEnd={() => setReveal(null)}
-          />
-        )}
-        {reveal?.go && <span className="v-demo__sweep" aria-hidden="true" />}
         {/* The stone before, fading out over the new one. */}
         {fade && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -391,7 +401,7 @@ export default function StoneVisionDemo() {
             style={{ clipPath: `inset(0 ${100 - compare * 100}% 0 0)` }}
           />
         )}
-        {scanning && <span className="v-demo__scan" aria-hidden="true" />}
+        {scanning && <Scan session={session} file={s?.photo?.file} />}
         {hasPhoto && (
           <div
             className="v-demo__touch"
@@ -534,7 +544,7 @@ export default function StoneVisionDemo() {
             )}
           </div>
         )}
-        {(laid || ghost) && compare == null && !reveal && (
+        {(laid || ghost) && compare == null && (
           <p className="v-demo__label" aria-hidden="true">
             {stone.name} · on this floor
           </p>
@@ -553,7 +563,7 @@ export default function StoneVisionDemo() {
           </span>
         )}
         {/* on the picture: look before/after, keep it */}
-        {(laid || compare != null) && !busy && !reveal && (
+        {(laid || compare != null) && !busy && (
           <div className="v-demo__quick">
             {compare == null ? (
               <>

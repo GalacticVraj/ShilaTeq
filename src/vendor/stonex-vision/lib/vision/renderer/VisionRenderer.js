@@ -1,9 +1,9 @@
 // VisionRenderer — the WebGL2 compositor. GPU textures for the photo, the surface mask, the room's
 // light and the REAL slabs: one texture-array layer per slab's own twin, plus a small table of where
 // each slab lies on the floor and how its twin maps onto it. One full-screen pass per render (on
-// demand, no animation loop). Works on ordinary Android GPUs: 8-bit sRGB textures, one R16F light
+// demand; the session draws a few in a row once per photo, while the slabs come down: `lay`). Works on ordinary Android GPUs: 8-bit sRGB textures, one R16F light
 // map, no float render targets.
-import { VERTEX, FRAGMENT, MAX_SLABS } from './shaders.js'
+import { VERTEX, FRAGMENT, MAX_SLABS, laying } from './shaders.js'
 
 export class RendererError extends Error {
   constructor(code, detail) { super(code); this.name = 'RendererError'; this.code = code; this.detail = detail }
@@ -44,6 +44,7 @@ export class VisionRenderer {
     this.layers = { count: 0, width: 0, height: 0, loaded: new Uint8Array(0) }
     this.placements = []
     this.lost = false
+    this.lay = -1 // seconds since the slabs began to come down; -1 = they simply lie (0 = none yet: the bare room)
     this.state = {
       hinv: [1, 0, 0, 0, 1, 0, 0, 0, 1], origin: [0, 0], rot: [1, 0], joint: 0.2, jointDark: 0.4, inset: 0.003,
       exposure: 1, light: [1, 1, 1], gloss: 0, shadeMix: 1, mode: 0, tint: [0.85, 0.55, 0.12],
@@ -57,7 +58,8 @@ export class VisionRenderer {
     this.#init()
   }
 
-  #init() {
+  /** Compile the compositor → { prog, loc }. */
+  #program(fragment) {
     const gl = this.gl
     const compile = (type, src) => {
       const s = gl.createShader(type)
@@ -66,7 +68,7 @@ export class VisionRenderer {
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new RendererError('SHADER_COMPILE', gl.getShaderInfoLog(s))
       return s
     }
-    const vs = compile(gl.VERTEX_SHADER, VERTEX), fs = compile(gl.FRAGMENT_SHADER, FRAGMENT)
+    const vs = compile(gl.VERTEX_SHADER, VERTEX), fs = compile(gl.FRAGMENT_SHADER, fragment)
     const prog = gl.createProgram()
     gl.attachShader(prog, vs)
     gl.attachShader(prog, fs)
@@ -74,12 +76,18 @@ export class VisionRenderer {
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new RendererError('PROGRAM_LINK', gl.getProgramInfoLog(prog))
     gl.deleteShader(vs)
     gl.deleteShader(fs)
-    this.prog = prog
-    this.vao = gl.createVertexArray()
-    this.loc = {}
-    for (const n of ['u_room', 'u_mask', 'u_slabs', 'u_shade', 'u_mirror', 'u_gloss', 'u_size', 'u_hinv', 'u_origin', 'u_rot', 'u_rect', 'u_uvA', 'u_uvB', 'u_count', 'u_fillCount', 'u_fillRow', 'u_fillOrigin', 'u_fillSize', 'u_tile', 'u_fit', 'u_fillShift', 'u_vein', 'u_fillOnly', 'u_joint', 'u_jointDark', 'u_inset', 'u_exposure', 'u_shadeMix', 'u_mode', 'u_tint']) {
-      this.loc[n] = gl.getUniformLocation(prog, n)
+    const loc = {}
+    for (const n of ['u_room', 'u_mask', 'u_slabs', 'u_shade', 'u_mirror', 'u_gloss', 'u_size', 'u_hinv', 'u_origin', 'u_rot', 'u_rect', 'u_uvA', 'u_uvB', 'u_count', 'u_fillCount', 'u_fillRow', 'u_fillOrigin', 'u_fillSize', 'u_tile', 'u_fit', 'u_fillShift', 'u_vein', 'u_fillOnly', 'u_joint', 'u_jointDark', 'u_inset', 'u_exposure', 'u_shadeMix', 'u_mode', 'u_tint', 'u_lay', 'u_eye']) {
+      loc[n] = gl.getUniformLocation(prog, n)
     }
+    return { prog, loc }
+  }
+
+  #init() {
+    const gl = this.gl
+    this.still = this.#program(FRAGMENT)
+    this.falling = null // the same with the slabs coming down, compiled when a photo first asks for it
+    this.vao = gl.createVertexArray()
     this.aniso = gl.getExtension('EXT_texture_filter_anisotropic')
     this.maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE)
     // a 1×1 neutral light map until the room's light is measured; an empty mask; no slabs yet
@@ -280,9 +288,10 @@ export class VisionRenderer {
   }
 
   /** hinv = image px → plane cm (row-major 3×3, w > 0 on the plane). */
-  setGeometry({ hinv }) {
+  setGeometry({ hinv, eye = null }) {
     if (!Array.isArray(hinv) || hinv.length !== 9 || !hinv.every(Number.isFinite)) throw new RendererError('BAD_GEOMETRY')
     this.state.hinv = hinv
+    this.state.eye = eye // [x, y, height] of the camera over the plane (cm); null = unknown: slabs appear without coming down
   }
 
   /** The layout frame on the floor (origin cm, direction) and the joints. */
@@ -294,6 +303,16 @@ export class VisionRenderer {
     if (Number.isFinite(jointDark)) this.state.jointDark = jointDark
   }
 
+  /** The camera over the layout frame, and the nearest floor in the photo: what the slabs coming down need. */
+  #eye() {
+    const { eye, hinv: m, origin, rot } = this.state, [w, h] = this.size
+    const [x, y, z] = eye || [0, 0, 1e9]
+    const dx = x - origin[0], dy = y - origin[1]
+    const p = [0, 3, 6].map((r) => m[r] * w * 0.5 + m[r + 1] * h + m[r + 2])
+    const near = p[2] > 1e-6 ? Math.hypot(p[0] / p[2] - x, p[1] / p[2] - y) : 0
+    return [rot[0] * dx + rot[1] * dy, -rot[1] * dx + rot[0] * dy, z, Math.max(30, near)]
+  }
+
   /** @param {'after'|'before'|'selection'|'light'|'layout'} view — the last two are developer views */
   render(view = 'after') {
     const gl = this.gl
@@ -301,43 +320,49 @@ export class VisionRenderer {
     const s = this.state
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0
     gl.viewport(0, 0, this.size[0], this.size[1])
-    gl.useProgram(this.prog)
+    if (this.lay >= 0) this.falling ??= this.#program(laying(FRAGMENT))
+    const { prog, loc } = this.lay >= 0 ? this.falling : this.still
+    gl.useProgram(prog)
     gl.bindVertexArray(this.vao)
     const bind = (unit, slot, name, target = gl.TEXTURE_2D) => {
       gl.activeTexture(gl.TEXTURE0 + unit)
       gl.bindTexture(target, this.tex[slot])
-      gl.uniform1i(this.loc[name], unit)
+      gl.uniform1i(loc[name], unit)
     }
     bind(0, 'room', 'u_room')
     bind(1, 'mask', 'u_mask')
     bind(2, 'slabs', 'u_slabs', gl.TEXTURE_2D_ARRAY)
     bind(3, 'shade', 'u_shade')
     bind(4, 'mirror', 'u_mirror')
-    gl.uniform2f(this.loc.u_size, this.size[0], this.size[1])
-    gl.uniformMatrix3fv(this.loc.u_hinv, false, colMajor(s.hinv))
-    gl.uniform2f(this.loc.u_origin, s.origin[0], s.origin[1])
-    gl.uniform2f(this.loc.u_rot, s.rot[0], s.rot[1])
-    gl.uniform4fv(this.loc.u_rect, this.table.rect)
-    gl.uniform4fv(this.loc.u_uvA, this.table.uvA)
-    gl.uniform4fv(this.loc.u_uvB, this.table.uvB)
-    gl.uniform1i(this.loc.u_count, this.table.count)
-    gl.uniform1i(this.loc.u_fillCount, this.fill.count)
-    gl.uniform1iv(this.loc.u_fillRow, this.fill.rows)
-    gl.uniform2f(this.loc.u_fillOrigin, this.fill.origin[0], this.fill.origin[1])
-    gl.uniform2f(this.loc.u_fillSize, this.fill.size[0], this.fill.size[1])
-    gl.uniform2f(this.loc.u_tile, this.fill.tile[0], this.fill.tile[1])
-    gl.uniform2f(this.loc.u_fit, this.fill.fit[0], this.fill.fit[1])
-    gl.uniform1f(this.loc.u_fillShift, this.fill.shift)
-    gl.uniform1i(this.loc.u_vein, this.fill.vein)
-    gl.uniform1i(this.loc.u_fillOnly, this.fill.only)
-    gl.uniform1f(this.loc.u_joint, s.joint)
-    gl.uniform1f(this.loc.u_jointDark, s.jointDark)
-    gl.uniform1f(this.loc.u_inset, s.inset)
-    gl.uniform3f(this.loc.u_exposure, s.exposure * s.light[0], s.exposure * s.light[1], s.exposure * s.light[2])
-    gl.uniform1f(this.loc.u_gloss, s.gloss)
-    gl.uniform1f(this.loc.u_shadeMix, s.shadeMix)
-    gl.uniform1i(this.loc.u_mode, { after: 0, before: 1, selection: 2, light: 3, layout: 4 }[view] ?? 0)
-    gl.uniform3f(this.loc.u_tint, s.tint[0], s.tint[1], s.tint[2])
+    gl.uniform2f(loc.u_size, this.size[0], this.size[1])
+    gl.uniformMatrix3fv(loc.u_hinv, false, colMajor(s.hinv))
+    gl.uniform2f(loc.u_origin, s.origin[0], s.origin[1])
+    gl.uniform2f(loc.u_rot, s.rot[0], s.rot[1])
+    gl.uniform4fv(loc.u_rect, this.table.rect)
+    gl.uniform4fv(loc.u_uvA, this.table.uvA)
+    gl.uniform4fv(loc.u_uvB, this.table.uvB)
+    gl.uniform1i(loc.u_count, this.table.count)
+    gl.uniform1i(loc.u_fillCount, this.fill.count)
+    gl.uniform1iv(loc.u_fillRow, this.fill.rows)
+    gl.uniform2f(loc.u_fillOrigin, this.fill.origin[0], this.fill.origin[1])
+    gl.uniform2f(loc.u_fillSize, this.fill.size[0], this.fill.size[1])
+    gl.uniform2f(loc.u_tile, this.fill.tile[0], this.fill.tile[1])
+    gl.uniform2f(loc.u_fit, this.fill.fit[0], this.fill.fit[1])
+    gl.uniform1f(loc.u_fillShift, this.fill.shift)
+    gl.uniform1i(loc.u_vein, this.fill.vein)
+    gl.uniform1i(loc.u_fillOnly, this.fill.only)
+    gl.uniform1f(loc.u_joint, s.joint)
+    gl.uniform1f(loc.u_jointDark, s.jointDark)
+    gl.uniform1f(loc.u_inset, s.inset)
+    gl.uniform3f(loc.u_exposure, s.exposure * s.light[0], s.exposure * s.light[1], s.exposure * s.light[2])
+    gl.uniform1f(loc.u_gloss, s.gloss)
+    gl.uniform1f(loc.u_shadeMix, s.shadeMix)
+    gl.uniform1i(loc.u_mode, { after: 0, before: 1, selection: 2, light: 3, layout: 4 }[view] ?? 0)
+    gl.uniform3f(loc.u_tint, s.tint[0], s.tint[1], s.tint[2])
+    if (this.lay >= 0) {
+      gl.uniform1f(loc.u_lay, this.lay)
+      gl.uniform4fv(loc.u_eye, new Float32Array(this.#eye()))
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     this.lastRenderMs = typeof performance !== 'undefined' ? performance.now() - t0 : 0
     return true
@@ -346,7 +371,11 @@ export class VisionRenderer {
   /** Render and read back the full-resolution result as ImageData-like RGBA (top row first). */
   readPixels(view = 'after') {
     const gl = this.gl
-    if (!this.render(view)) throw new RendererError('NOTHING_TO_EXPORT')
+    const lay = this.lay
+    this.lay = -1 // a saved picture is the finished floor
+    const drawn = this.render(view)
+    this.lay = lay
+    if (!drawn) throw new RendererError('NOTHING_TO_EXPORT')
     const [w, h] = this.size
     const buf = new Uint8Array(w * h * 4)
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf)
@@ -361,9 +390,9 @@ export class VisionRenderer {
     const gl = this.gl
     for (const k of Object.keys(this.tex)) { if (this.tex[k]) gl.deleteTexture(this.tex[k]); this.tex[k] = null }
     if (this.vao) gl.deleteVertexArray(this.vao)
-    if (this.prog) gl.deleteProgram(this.prog)
+    for (const p of [this.still, this.falling]) if (p) gl.deleteProgram(p.prog)
     this.vao = null
-    this.prog = null
+    this.still = this.falling = null
     this.placements = []
     this.canvas.removeEventListener?.('webglcontextlost', this.onLost)
     this.canvas.removeEventListener?.('webglcontextrestored', this.onRestored)

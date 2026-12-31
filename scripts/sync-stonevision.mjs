@@ -39,6 +39,7 @@ const FILES = [
   "lib/vision/mask.js",
   "lib/vision/renderer/VisionRenderer.js",
   "lib/vision/renderer/shaders.js",
+  "lib/vision/scan.js",
   "lib/vision/segment/assets.js",
   "lib/vision/segment/magicTouch.js",
   "lib/vision/segment/models.json",

@@ -8,6 +8,7 @@
 // customer is told (counted only with their measurement).
 import { VisionClient } from './client.js'
 import { VisionRenderer, MAX_SLABS } from './renderer/VisionRenderer.js'
+import { LAY_SECONDS } from './renderer/shaders.js'
 import { createFloorSurface, floorFromQuad, withReferenceLength, withApproximateScale, imageToFloor, floorToImage, SCALE_MODES, DEFAULT_CAMERA_HEIGHT_CM } from './geometry/floor.js'
 import { DEFAULT_JOINT_MM } from './layout.js'
 import { classifySlabs, orderSlabs, planFloor, sampleFloor, layerSize, fromFrame, slabNumber } from './floorPlan.js'
@@ -118,14 +119,16 @@ export class VisionSession {
    * @param {(state) => void} [p.onChange]
    * @param {'A'|'B'|'C'|null} [p.tierOverride] dev only
    * @param {string|null} [p.segmenterOverride] dev only (e.g. 'sam21-gpu')
+   * @param {boolean} [p.layIn] each photo's first stone comes down slab by slab (off: simply there)
    * @param {(stone) => Promise<{ block, slabs }>} [p.loadSiblings] every slab of the stone's block
    *   (stones.listBlockSlabs through the page's own, permission-respecting client)
    * @param {boolean} [p.production] a production build (the default there): no unlicensed segmenter
    *   is chosen — an override naming one is dropped — and the worker refuses one anyway (core.init)
    */
-  constructor({ canvas, onChange = () => {}, tierOverride = null, segmenterOverride = null, loadSiblings = null, clientFactory = (o) => new VisionClient(o), rendererFactory = (c, o) => new VisionRenderer(c, o), capabilities = detectCapabilities, production = !import.meta.env?.DEV, autoFloor = false }) {
+  constructor({ canvas, onChange = () => {}, tierOverride = null, segmenterOverride = null, loadSiblings = null, clientFactory = (o) => new VisionClient(o), rendererFactory = (c, o) => new VisionRenderer(c, o), capabilities = detectCapabilities, production = !import.meta.env?.DEV, autoFloor = false, layIn = false }) {
     this.canvas = canvas
     this.onChange = onChange
+    this.layIn = layIn
     this.autoFloor = autoFloor // look for the floor by itself once a photo is read (findFloor)
     this.tierOverride = tierOverride
     this.production = production
@@ -169,8 +172,31 @@ export class VisionSession {
     // message never hides that one, until the stone is asked for again (setStone)
     else if ('error' in patch && !patch.error && this.lostStone && !this.state.stone) patch = { ...patch, error: this.lostStone }
     this.state = { ...this.state, ...patch }
+    if (this.renderer?.lay === 0) this.#layDown()
     this.onChange(this.state)
     for (const fn of this.listeners) fn(this.state)
+  }
+
+  /** The photo's first floor is finished: its slabs come down, once. Whatever goes wrong, the stone is simply there. */
+  #layDown() {
+    const { phase, stage, plan, floorCheck, error, stone } = this.state, r = this.renderer
+    const over = phase === 'ready' || (phase === 'preparing' && stage === 'analyse') // (a ready-made floor is laid while the photo is still read)
+    if (!error && !(over && stone && plan && !plan.loading && !floorCheck)) return
+    r.lay = error ? -1 : 1e-3
+    if (error) { queueMicrotask(() => this.#render()); return }
+    const t0 = now()
+    let last = t0, slow = 0
+    const step = () => {
+      if (this.disposed || !(r.lay > 0)) return
+      const at = now(), t = (at - t0) / 1000
+      if (r.lay > 1e-3 && at - last > 150) slow++
+      last = at
+      r.lay = t < LAY_SECONDS && slow < 3 /* a graphics chip too weak for it */ && this.state.view === 'after' ? Math.max(2e-3, t) : -1
+      if (r.lay < 0) { this.#render(); return }
+      r.render('after')
+      requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
   }
 
   /** Watch the state (the dev panel does); returns the unsubscribe function. */
@@ -402,6 +428,7 @@ export class VisionSession {
     this.planRaw = null // a new room: the floor plan waits for its floor (the slabs' layers stay)
     this.planGen++
     this.renderer.setPlacements([])
+    this.renderer.lay = this.layIn ? 0 : -1 // the bare room until the slabs can come down (#layDown)
     this.renderer.render('before')
     this.#set({
       // this photo is now the one being read: 'model' while the floor finder still downloads
@@ -980,7 +1007,7 @@ export class VisionSession {
     }
     this.planRaw = plan ? { ...plan, frame, veins, preview, layout } : null
     this.planGen++
-    r.setGeometry({ hinv: surface.Hinv })
+    r.setGeometry({ hinv: surface.Hinv, eye: surface.source === 'manual' ? null : [0, 0, surface.camera.heightCm] })
     r.setFrame({ origin: frame.origin, cos: frame.cos, sin: frame.sin, jointCm: (layout.tile ? TILE_JOINT_MM : this.state.jointMm) / 10 })
     if (!plan) { r.setPlacements([]); this.#set({ plan: null }); return }
     this.#assignLayers(plan.placements.filter((p) => p.inView))

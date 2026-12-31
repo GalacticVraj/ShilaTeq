@@ -16,6 +16,12 @@
 
 export const MAX_SLABS = 32
 
+// The slabs coming down (VisionRenderer.lay): from the nearest to the farthest over `spread` s, each `fall` s, from `lift` cm
+const LAY = { spread: 1.7, jitter: 0.18, fall: 0.75, lift: 26 }
+export const LAY_SECONDS = LAY.spread + LAY.jitter + LAY.fall
+/** The compositor while the slabs come down: a program of its own, so the finished floor is drawn as fast as ever. */
+export const laying = (fragment) => fragment.replace('#version 300 es\n', '#version 300 es\n#define LAY\n')
+
 export const VERTEX = `#version 300 es
 const vec2 P[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
 void main() { gl_Position = vec4(P[gl_VertexID], 0.0, 1.0); }
@@ -56,6 +62,10 @@ uniform vec3 u_exposure;         // stone brightness in this photo, in the colou
 uniform float u_shadeMix;        // 0 = flat light … 1 = the room's light fully
 uniform int u_mode;              // 0 visualisation, 1 original photo, 2 selection preview; dev: 3 light map, 4 layout
 uniform vec3 u_tint;             // selection preview colour (linear)
+#ifdef LAY
+uniform float u_lay;             // seconds since the slabs began to come down (LAY_SECONDS: all lie)
+uniform vec4 u_eye;              // the camera over the layout frame: its foot (x, y), its height, the nearest floor seen (cm)
+#endif
 out vec4 outColor;
 
 vec3 encodeSRGB(vec3 c) {
@@ -81,6 +91,30 @@ float jointCover(float de, float fw, float cellPx) {
   return clamp((hi - lo) / fw, 0.0, 1.0);
 }
 
+#ifdef LAY
+// The slabs come down one by one, nearest first (equal steps in the picture, not on the floor): how far slab or cell
+// under g has come, 0 … 1 = lies
+float landed(vec2 g) {
+  vec2 c = vec2(0.0);
+  bool found = false;
+  for (int i = 0; i < MAX_SLABS; i++) {
+    if (i >= u_count || u_fillOnly == 1) break;
+    vec4 r = u_rect[i];
+    if (g.x >= r.x && g.x < r.z && g.y >= r.y && g.y < r.w) { c = 0.5 * (r.xy + r.zw); found = true; break; }
+  }
+  if (!found && u_fillCount > 0) {
+    vec2 C = u_tile.x > 0.0 ? u_tile : u_fillSize;
+    vec2 q = g - u_fillOrigin;
+    float cy = floor(q.y / C.y), shift = mod(cy, 2.0) * u_fillShift * C.x;
+    c = u_fillOrigin + (vec2(floor((q.x - shift) / C.x), cy) + 0.5) * C + vec2(shift, 0.0);
+  }
+  float far = 1.0 - u_eye.w / max(length(c - u_eye.xy), u_eye.w);
+  return clamp((u_lay - ${LAY.spread.toFixed(2)} * far - ${LAY.jitter.toFixed(2)} * cellHash(floor(c), 7u)) / ${LAY.fall.toFixed(2)}, 0.0, 1.0);
+}
+// lowered by hand: quick at first, gently set down
+float liftOf(float t) { return ${LAY.lift.toFixed(1)} * pow(1.0 - t, 2.2); }
+#endif
+
 void main() {
   vec2 px = vec2(gl_FragCoord.x, u_size.y - gl_FragCoord.y);
   vec2 uv = px / u_size;
@@ -94,6 +128,15 @@ void main() {
   vec2 d = f - u_origin;
   vec2 g = vec2(u_rot.x * d.x + u_rot.y * d.y, -u_rot.y * d.x + u_rot.x * d.y);
   vec2 dgx = dFdx(g), dgy = dFdy(g); // the pixel's footprint on the floor (top level)
+
+#ifdef LAY
+  // coming down: the slab seen at this pixel hangs above the floor, so it is the one whose place is a little nearer
+  float t = landed(g);
+  float shadow = 0.6 * smoothstep(0.0, 1.0, t); // on the old floor below, deeper as the slab comes closer
+  vec2 seen = g;
+  for (int i = 0; i < 3; i++) { seen = mix(g, u_eye.xy, liftOf(t) / u_eye.z); t = landed(seen); }
+  g = seen;
+#endif
 
   // which real slab covers this floor point
   int hit = -1;
@@ -183,9 +226,9 @@ void main() {
   lit = mix(lit, mirror.rgb, mirror.a * u_gloss * (1.0 - joint));
 
   // dev layout view: floor no photographed slab covers, as light diagonal stripes over a faded photo
-  float t = fract((g.x + g.y) / 18.0);
+  float st = fract((g.x + g.y) / 18.0);
   float sw = max((abs(dgx.x + dgx.y) + abs(dgy.x + dgy.y)) / 18.0, 1e-3);
-  float stripe = clamp((0.25 - abs(t - 0.5)) / sw + 0.5, 0.0, 1.0);
+  float stripe = clamp((0.25 - abs(st - 0.5)) / sw + 0.5, 0.0, 1.0);
   float grey = dot(room, vec3(0.2126, 0.7152, 0.0722));
   vec3 bare = mix(vec3(grey * 0.6 + 0.25), vec3(0.93, 0.92, 0.9), 0.65 * stripe);
 
@@ -194,7 +237,11 @@ void main() {
     result = mix(room, u_tint, 0.45 * a);
   } else if (u_mode == 0 && u_count > 0 && (hit >= 0 || filled)) {
     // the real slabs, and (fill on) their repeats; with the fill off the rest stays the room's own floor
+#ifdef LAY
+    result = mix(room * (1.0 - shadow * a * onPlane), lit, a * onPlane * smoothstep(0.0, 0.22, t));
+#else
     result = mix(room, lit, a * onPlane);
+#endif
   } else if (u_mode == 3) {
     // the room's light as applied (0.5 = typical), over a dimmed photo
     result = mix(room * 0.25, vec3(clamp(0.5 * s, 0.0, 1.0)), a);
